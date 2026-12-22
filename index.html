@@ -206,6 +206,7 @@ footer a.yt svg{width:20px;height:14px}
 <label class="t" for="seq">Sequenza</label>
 <input type="text" id="seq" value="A+ B+ B- A-" autocomplete="off" spellcheck="false" aria-describedby="err">
 <p class="err" id="err" role="alert"></p>
+<p class="note" id="home0"></p>
 <div class="chips" id="pre"></div>
 <div class="seg" id="segm" role="radiogroup" aria-label="Metodo">
 <label><input type="radio" name="method" id="m-diretto" value="diretto" disabled><span><b>Nessun segnale bloccante</b><small>Non si applica nessuna delle tecniche: circuito diretto</small></span></label>
@@ -233,7 +234,7 @@ footer a.yt svg{width:20px;height:14px}
 </div></section>
 
 <section class="band how" aria-label="Come funziona"><div class="wrap"><ol>
-<li><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="8" width="38" height="28" rx="6"/><text x="22" y="27" text-anchor="middle">A+</text></svg><b>Scrivi la sequenza</b><span>Per esempio A+ B+ B− A−, fino a 4 cilindri. Oppure tocca un esempio.</span></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="8" width="38" height="28" rx="6"/><text x="22" y="27" text-anchor="middle">A+</text></svg><b>Scrivi la sequenza</b><span>Per esempio A+ B+ B− A−, fino a 4 cilindri. Se un cilindro comincia con −, parte con lo stelo fuori.</span></li>
 <li><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 14h24l-6-6M36 30H12l6 6"/></svg><b>Scegli il metodo</b><span>Cascata, passo passo massimo o minimo, mappe di Karnaugh.</span></li>
 <li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><path d="M18 14l12 8-12 8z"/></svg><b>Premi START</b><span>I cilindri si muovono e gli schemi si animano: aria in blu, corrente in rosso.</span></li>
 <li><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="5" width="34" height="34" rx="8"/><path d="M13 23l6 6 12-14"/></svg><b>Mettiti alla prova</b><span>Nel correttore risolvi da solo: la pagina trova gli errori e li spiega.</span></li>
@@ -280,7 +281,7 @@ footer a.yt svg{width:20px;height:14px}
 </div></section>
 
 <footer class="band"><div class="wrap">
-<div><p class="by">SequenzA, creata da Tommaso Di Leo</p><p>Cilindri a doppio effetto, valvole bistabili, tutti i cilindri rientrati a riposo, fino a 4 cilindri.</p></div>
+<div><p class="by">SequenzA, creata da Tommaso Di Leo</p><p>Cilindri a doppio effetto, valvole bistabili, partenza con stelo dentro o fuori, fino a 4 cilindri.</p></div>
 <a class="yt" href="https://www.youtube.com/channel/UCJSzROr1mOLYLQx-7Kt0GxQ" target="_blank" rel="noopener"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="4" fill="#fff"/><path d="M8 4l5 3-5 3z" fill="#e62117"/></svg>Canale YouTube</a>
 </div></footer>
 
@@ -289,7 +290,7 @@ footer a.yt svg{width:20px;height:14px}
 const $ = (i) => document.getElementById(i);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const COL = ['#00a862', '#2b6cb0', '#c05621', '#805ad5', '#d53f8c', '#2c7a7b'];
-const PRESETS = ['A+ B+ B- A-', 'A+ A- B+ B-', 'A+ B+ A- B-', 'A+ B+ C+ C- B- A-', 'A+ B+ B- C+ C- A-'];
+const PRESETS = ['A+ B+ B- A-', 'A+ A- B+ B-', 'A+ B+ A- B-', 'A+ B+ C+ C- B- A-', 'A+ B+ B- C+ C- A-', 'A- A+', 'A- B+ B- A+'];
 const mvN = (m) => m.c + (m.d ? '+' : '−');
 const sen = (m) => m.c.toLowerCase() + (m.d ? '1' : '0');
 const pretty = (s) => s.replace(/~X(\d)/g, 'X\u0304$1');
@@ -302,16 +303,24 @@ function parse(txt) {
   const mv = (t.match(/[A-Z]\s*[+-]/g) || []).map((s) => ({ c: s[0], d: s.slice(-1) === '+' ? 1 : 0 }));
   if (mv.length < 2) throw 'Servono almeno due movimenti.';
   if (mv.length > 12) throw 'Il prototipo gestisce fino a 12 movimenti.';
-  const pos = {};
+  // un cilindro che comincia con − parte con lo stelo fuori
+  const pos = {}, home0 = {};
   for (const m of mv) {
-    if ((pos[m.c] ?? 0) === m.d) throw `${mvN(m)}: il cilindro ${m.c} è già ${m.d ? 'fuori' : 'dentro'}. Ogni cilindro parte rientrato e alterna + e −.`;
+    if (!(m.c in pos)) home0[m.c] = pos[m.c] = 1 - m.d;
+    if (pos[m.c] === m.d) throw `${mvN(m)}: il cilindro ${m.c} è già ${m.d ? 'fuori' : 'dentro'}. Ogni cilindro deve alternare + e −.`;
     pos[m.c] = m.d;
   }
-  for (const c in pos) if (pos[c]) throw `Il cilindro ${c} resta fuori alla fine del ciclo: aggiungi ${c}-.`;
+  for (const c in pos) if (pos[c] !== home0[c]) throw `Il cilindro ${c} parte ${home0[c] ? 'fuori' : 'dentro'} ma alla fine del ciclo resta ${pos[c] ? 'fuori' : 'dentro'}: aggiungi ${c}${home0[c] ? '+' : '-'}.`;
   const cyl = [...new Set(mv.map((m) => m.c))].sort();
   if (cyl.length > 4) throw 'Il prototipo gestisce fino a 4 cilindri.';
-  return { mv, cyl };
+  return { mv, cyl, home: cyl.map((c) => home0[c]) };
 }
+const homeTxt = (P) => {
+  const o = P.cyl.filter((_, i) => P.home[i]), d = P.cyl.filter((_, i) => !P.home[i]);
+  if (!o.length) return P.cyl.length > 1 ? 'tutti i cilindri sono rientrati' : `il cilindro ${d[0]} è rientrato`;
+  if (!d.length) return P.cyl.length > 1 ? 'tutti i cilindri hanno lo stelo fuori' : `il cilindro ${o[0]} ha lo stelo fuori`;
+  return `${o.join(', ')} con lo stelo fuori, ${d.join(', ')} con lo stelo dentro`;
+};
 const split = (mv) => {
   const U = []; let g = [];
   mv.forEach((m, i) => { if (g.some((j) => mv[j].c === m.c)) { U.push(g); g = []; } g.push(i); });
@@ -334,7 +343,7 @@ function signals(mv) {
 }
 
 function plan(txt, method) {
-  const { mv: all, cyl } = parse(txt), asked = method; let mv = all, reps = 1;
+  const { mv: all, cyl, home } = parse(txt), asked = method; let mv = all, reps = 1;
   // nessun segnale bloccante = nessun metodo, sempre: circuito diretto
   if (!signals(all).some((s) => s.blocks)) {
     method = 'diretto';
@@ -342,7 +351,7 @@ function plan(txt, method) {
     let p = 1; while (all.length % p || !all.every((m, i) => mvN(m) === mvN(all[i % p]))) p++;
     mv = all.slice(0, p); reps = all.length / p;
   }
-  const N = mv.length, sig = signals(mv), block = sig.filter((s) => s.blocks), K = karnaugh(mv, cyl);
+  const N = mv.length, sig = signals(mv), block = sig.filter((s) => s.blocks), K = karnaugh(mv, cyl, home);
   const U = split(mv);
   let G, merged = false;
   if (method === 'diretto') G = [mv.map((_, i) => i)];
@@ -357,7 +366,7 @@ function plan(txt, method) {
   let sw = G.map((g, k) => ({ g: k, via: g[g.length - 1], to: (k + 1) % n, start: false }));
   if (method === 'diretto') { cmd.forEach((c, i) => (c.via = (i - 1 + N) % N)); cmd[0].start = true; sw = [{ g: 0, via: null, to: 0, start: false }]; }
   else if (cmd[0].via === null) sw[(gOf[0] - 1 + n) % n].start = true; else cmd[0].start = true;
-  return { mv, cyl, N, U, G, n, merged, gOf, cmd, sw, rest: gOf[N - 1], sig, block, reps, method, asked, K };
+  return { mv, cyl, home, N, U, G, n, merged, gOf, cmd, sw, rest: gOf[N - 1], sig, block, reps, method, asked, K };
 }
 const grouped = (P) => P.method !== 'diretto' && P.method !== 'karnaugh';
 
@@ -387,9 +396,9 @@ function qm(nv, ones, dc) {
   }
   return sol;
 }
-function karnaugh(mv, cyl) {
+function karnaugh(mv, cyl, home) {
   const N = mv.length, nc = cyl.length;
-  const pos = Object.fromEntries(cyl.map((c) => [c, 0])), before = [];
+  const pos = Object.fromEntries(cyl.map((c, i) => [c, home[i]])), before = [];
   mv.forEach((m) => { before.push(cyl.map((c) => pos[c]).join('')); pos[m.c] = m.d; });
   const conflict = new Set(before).size < before.length;
   let KG = null, k = 0, codes = [];
@@ -400,7 +409,7 @@ function karnaugh(mv, cyl) {
   cyl.forEach((c, ci) => { acts.push({ name: c + '+', v: ci, d: 1 }); acts.push({ name: c + '−', v: ci, d: 0 }); });
   for (let b = 0; b < k; b++) { acts.push({ name: 'X' + (b + 1) + '+', v: nc + b, d: 1 }); acts.push({ name: 'X' + (b + 1) + '−', v: nc + b, d: 0 }); }
   const aIdx = (v, d) => acts.findIndex((a) => a.v === v && a.d === d);
-  const st = new Array(nv).fill(0);
+  const st = [...home, ...new Array(k).fill(0)];
   if (KG) { const c = codes[gK[N - 1]]; for (let b = 0; b < k; b++) st[nc + b] = (c >> (k - 1 - b)) & 1; }
   const ext = [];
   const push = (a) => { ext.push({ s: [...st], a }); st[acts[a].v] = acts[a].d; };
@@ -478,7 +487,7 @@ function power(P, pil) {
   const X0 = PX0, CW = PCW, VY = PVY, CY = PCY, cx = (c) => X0 + 110 + P.cyl.indexOf(c) * CW;
   let s = '';
   P.cyl.forEach((c, i) => {
-    const x = cx(c), lc = c.toLowerCase(), v = ST ? ST.v[i] : 0, pp = pistonX(x, ST ? S.pos[i] : 0);
+    const x = cx(c), lc = c.toLowerCase(), v = ST ? ST.v[i] : P.home[i], pp = pistonX(x, ST ? S.pos[i] : P.home[i]);
     s += `<rect id="sc${i}" class="chf${ST && v === 1 ? ' on' : ''}" x="${x - 60}" y="${CY}" width="${pp - x + 60}" height="30"/><rect id="sk${i}" class="chf${ST && v === 0 ? ' on' : ''}" x="${pp + 5}" y="${CY}" width="${x + 55 - pp}" height="30"/>`;
     s += `<rect x="${x - 60}" y="${CY}" width="120" height="30"/>` + `<rect id="sp${i}" x="${pp}" y="${CY}" width="5" height="30" class="fill"/>` + `<line id="sr${i}" x1="${pp + 5}" y1="${CY + 15}" x2="${pp + 136}" y2="${CY + 15}" class="rod"/>`;
     s += L(x - 52, CY + 30, x - 52, CY + 36, AIR(v === 1)) + L(x + 52, CY + 30, x + 52, CY + 36, AIR(v === 0));
@@ -688,7 +697,7 @@ function sigChart(P) {
 function solution(P) {
   const { mv, cyl, N, G, n, merged, cmd, sw, block, method, U, K } = P;
   const sensors = cyl.flatMap((c) => [c.toLowerCase() + '0', c.toLowerCase() + '1']).join(', ');
-  let h = `<p><b>${esc(mv.map(mvN).join(' '))}</b>: ${cyl.length} cilindri a doppio effetto, ${N} movimenti, finecorsa ${esc(sensors)}. A riposo tutti i cilindri sono rientrati.</p>`;
+  let h = `<p><b>${esc(mv.map(mvN).join(' '))}</b>: ${cyl.length} cilindri a doppio effetto, ${N} movimenti, finecorsa ${esc(sensors)}. A riposo: ${esc(homeTxt(P))}.</p>`;
   h += '<h3>1. Segnali bloccanti</h3><p>Ogni movimento viene comandato dal finecorsa del movimento precedente. La barra verde mostra per quanti passi quel segnale resta attivo; in rosso il passo in cui è ancora presente mentre serve il comando opposto.</p>' + sigChart(P);
   if (block.length) h += block.map((b) => `<div class="warnbox">Il segnale <code>${esc(b.sig)}</code> comanda <b>${esc(mvN(mv[b.i]))}</b>, ma è ancora attivo quando deve partire <b>${esc(mvN(mv[b.opp]))}</b>: la valvola riceve due comandi opposti.</div>`).join('') + '<p>Per eliminarli serve un metodo: cascata, passo passo o mappe di Karnaugh.</p>';
   else {
@@ -713,7 +722,7 @@ function solution(P) {
   sw.forEach((w) => { h += `<tr><td>fine linea L${w.g + 1}</td><td><code>${esc(sen(mv[w.via]))}</code> alimentato da L${w.g + 1}${w.start ? ' e M0' : ''}</td><td>attiva L${w.to + 1}, disattiva L${w.g + 1}</td></tr>`; });
   return h + '</tbody></table></div>' + startStop(P, 5) + `<p>A riposo è attiva la linea L${P.rest + 1}, quella dell'ultimo movimento.</p>`;
 }
-const startStop = (P, k) => `<h3>${k}. START e STOP</h3><p>START attiva la memoria di marcia M0, in serie al segnale che fa partire il ciclo: il ciclo si ripete finché M0 resta attiva. STOP la disattiva: il ciclo in corso arriva fino a ${esc(mvN(P.mv[P.N - 1]))} e la macchina si ferma con tutti i cilindri rientrati. Ciclo singolo esegue un solo ciclo.</p>`;
+const startStop = (P, k) => `<h3>${k}. START e STOP</h3><p>START attiva la memoria di marcia M0, in serie al segnale che fa partire il ciclo: il ciclo si ripete finché M0 resta attiva. STOP la disattiva: il ciclo in corso arriva fino a ${esc(mvN(P.mv[P.N - 1]))} e la macchina si ferma nella posizione di partenza: ${esc(homeTxt(P))}. Ciclo singolo esegue un solo ciclo.</p>`;
 const NOMET = '<div class="okbox">Questa sequenza non ha segnali bloccanti: non serve nessun metodo, quindi nemmeno le mappe di Karnaugh. Il circuito è diretto.</div>';
 function kahtml(P) {
   if (P.method === 'diretto') return NOMET;
@@ -756,7 +765,7 @@ let P = null;
 const S = { pos: [], valve: [], g: 0, x: [], xT: [], marcia: false, single: false, cur: -1, step: 0, done: 0, swT: 0, speed: 1, block: false, startT: 0, stopT: 0 };
 function simReset() {
   if (!P) return;
-  S.pos = P.cyl.map(() => 0); S.valve = P.cyl.map(() => 0); S.g = P.rest; S.marcia = false; S.single = false; S.cur = -1; S.step = 0; S.done = 0; S.swT = 0; S.block = false;
+  S.pos = [...P.home]; S.valve = [...P.home]; S.g = P.rest; S.marcia = false; S.single = false; S.cur = -1; S.step = 0; S.done = 0; S.swT = 0; S.block = false;
   S.x = P.K.ext[0].s.slice(P.K.nc); S.xT = S.x.map(() => 0);
 }
 const atEnd = (ci, b) => (b ? S.pos[ci] >= 0.999 : S.pos[ci] <= 0.001);
@@ -768,7 +777,8 @@ function move(dt, plus, minus) {
     if (plus[ci] && minus[ci]) { S.block = true; return; }
     const want = plus[ci] ? 1 : minus[ci] ? 0 : S.valve[ci];
     if (want !== S.valve[ci]) { S.valve[ci] = want; if (mv[S.step].c === c && mv[S.step].d === want) { S.cur = S.step; S.step = (S.step + 1) % N; } }
-    const p = S.pos[ci], st = (dt * S.speed) / 0.9, np = S.valve[ci] ? Math.min(1, p + st) : Math.max(0, p - st);
+    const p = S.pos[ci], st = (dt * S.speed) / 0.9; let np = S.valve[ci] ? Math.min(1, p + st) : Math.max(0, p - st);
+    if (np >= 0.999) np = 1; else if (np <= 0.001) np = 0;
     if (np !== p && (np === 0 || np === 1)) S.done++;
     S.pos[ci] = np;
   });
@@ -820,11 +830,11 @@ function animate() {
 }
 function tickK(dt) {  const K = P.K, nc = K.nc;
   const st = K.maps.map(mapOn);
-  if (S.single && st[K.first]) { S.marcia = false; S.single = false; }
+  if (S.single && st[K.first] && K.first < 2 * nc) { S.marcia = false; S.single = false; }
   move(dt, P.cyl.map((_, ci) => st[2 * ci]), P.cyl.map((_, ci) => st[2 * ci + 1]));
   for (let b = 0; b < K.k; b++) {
     const set = st[2 * nc + 2 * b], res = st[2 * nc + 2 * b + 1], want = set && !res ? 1 : res && !set ? 0 : S.x[b];
-    if (want !== S.x[b]) { S.xT[b] += dt * S.speed; if (S.xT[b] > 0.15) { S.x[b] = want; S.xT[b] = 0; } } else S.xT[b] = 0;
+    if (want !== S.x[b]) { S.xT[b] += dt * S.speed; if (S.xT[b] > 0.15) { S.x[b] = want; S.xT[b] = 0; if (S.single && K.first === 2 * nc + 2 * b + (want ? 0 : 1)) { S.marcia = false; S.single = false; } } } else S.xT[b] = 0;
   }
 }
 const LANE = 132, X0C = 70;
@@ -859,9 +869,9 @@ function cpStatic() {
   for (let i = 0; i < N; i++) s += `<rect class="gb" x="${x0 + i * dx + 2}" y="4" width="${dx - 4}" height="28" rx="6"/><text class="gl" x="${x0 + (i + 0.5) * dx}" y="23" text-anchor="middle">${grouped(P) ? `L${gOf[i] + 1} · ` : ''}${mvN(mv[i])}</text>`;
   for (let i = 0; i <= N; i++) s += L(x0 + i * dx, top - 6, x0 + i * dx, top + cyl.length * rh - 10, 'grid') + `<text x="${x0 + i * dx}" y="${H - 1}" text-anchor="middle" style="font-size:13px;fill:#9cc2ad">${i === N ? 1 : i + 1}</text>`;
   cyl.forEach((c, ci) => {
-    const y1 = top + ci * rh + 4, y0 = y1 + rh - 26; let p = 0; const pts = [[x0, y0]];
+    const y1 = top + ci * rh + 4, y0 = y1 + rh - 26; let p = P.home[ci]; const pts = [[x0, p ? y1 : y0]];
     mv.forEach((m, i) => { if (m.c === c) { pts.push([x0 + i * dx, p ? y1 : y0]); p = m.d; pts.push([x0 + (i + 1) * dx, p ? y1 : y0]); } });
-    pts.push([x0 + W, y0]);
+    pts.push([x0 + W, p ? y1 : y0]);
     s += `<text x="${x0 - 40}" y="${y0 - 8}" style="font:600 20px 'Space Grotesk',sans-serif;fill:#19e08a">${c}</text>` + L(x0, y0, x0 + W, y0, 'grid') + L(x0, y1, x0 + W, y1, 'grid') + PL(pts, 'tr');
   });
   cv.innerHTML = s;
@@ -942,7 +952,7 @@ function cTable() {
   $('cgo').addEventListener('click', cVerify);
 }
 function runCheck(Q) {
-  const pos = Q.cyl.map(() => 0), valve = Q.cyl.map(() => 0), log = []; let g = Q.rest, swT = 0, opp = null;
+  const pos = [...Q.home], valve = [...Q.home], log = []; let g = Q.rest, swT = 0, opp = null;
   const at = (n) => { const i = Q.cyl.indexOf(n[0].toUpperCase()); return i >= 0 && (n[1] === '1' ? pos[i] >= 0.999 : pos[i] <= 0.001); };
   for (let t = 0; t < 4000 && log.length < Q.mv.length * 3; t++) {
     const plus = Q.cyl.map(() => false), minus = Q.cyl.map(() => false);
@@ -982,7 +992,7 @@ function cVerify() {
     items.push(v === exp ? { ok: true, t: `Cambio da L${k + 1} a L${to}: ${exp}, giusto.` } : { ok: false, t: v ? `Cambio da L${k + 1} a L${to}: ${v} non va bene, serve ${exp} (fine di ${mvN(mv[g[g.length - 1]])}).` : `Cambio da L${k + 1} a L${to}: scegli il segnale.` });
     return { g: k, via: v || null, to: (k + 1) % n };
   });
-  const r = runCheck({ mv, cyl, cmd, sw, rest: G.findIndex((g) => g.includes(N - 1)) }), exp = mv.map(mvN);
+  const r = runCheck({ mv, cyl, home: P.home, cmd, sw, rest: G.findIndex((g) => g.includes(N - 1)) }), exp = mv.map(mvN);
   let bad = -1; for (let t = 0; t < r.log.length; t++) if (r.log[t] !== exp[t % N]) { bad = t; break; }
   let txt, ok = false;
   if (bad >= 0) txt = `Simulazione del tuo circuito: ${bad ? `dopo ${r.log.slice(Math.max(0, bad - 3), bad).join(' ')} ` : ''}avviene ${r.log[bad]} invece di ${exp[bad % N]}.`;
@@ -1064,6 +1074,7 @@ function build() {
   document.querySelectorAll('input[name=method]').forEach((x) => { x.disabled = (x.value === 'diretto') !== forced; x.checked = x.value === (forced ? 'diretto' : lastM); });
   const r = rungs(P), mem = P.method === 'diretto' ? 0 : P.method === 'karnaugh' ? P.K.k : P.method === 'cascata' ? P.n - 1 : P.n;
   $('stat').innerHTML = [['Bloccanti', P.block.length], ['Memorie', mem], ['Finecorsa', P.cyl.length * 2], ['Relè', r.relays + 1]].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('');
+  $('home0').textContent = 'Partenza: ' + homeTxt(P) + '.';
   $('sol').innerHTML = solution(P);
   ST = null; animKey = ''; P.R = r.R;
   $('pn').innerHTML = pneu(P);
