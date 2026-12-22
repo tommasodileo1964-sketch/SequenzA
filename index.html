@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SequenzA</title>
+<title>SequenzA: simulatore di pneumatica e sequenze pneumatiche online</title>
+<meta name="description" content="Simulatore gratuito di pneumatica: scrivi la sequenza, per esempio A+ B+ B- A-, e ottieni segnali bloccanti, cascata, passo passo, mappe di Karnaugh e schemi animati.">
+<link rel="canonical" href="https://tommasodileo1964-sketch.github.io/SequenzA/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="SequenzA: simulatore di pneumatica e sequenze pneumatiche online">
+<meta property="og:description" content="Simulatore gratuito di pneumatica: scrivi la sequenza, per esempio A+ B+ B- A-, e ottieni segnali bloccanti, cascata, passo passo, mappe di Karnaugh e schemi animati.">
+<meta property="og:url" content="https://tommasodileo1964-sketch.github.io/SequenzA/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"SequenzA","url":"https://tommasodileo1964-sketch.github.io/SequenzA/","description":"Simulatore gratuito di pneumatica: scrivi la sequenza, per esempio A+ B+ B- A-, e ottieni segnali bloccanti, cascata, passo passo, mappe di Karnaugh e schemi animati.","applicationCategory":"EducationalApplication","operatingSystem":"Qualsiasi, nel browser","inLanguage":"it","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tommaso Di Leo","url":"https://www.youtube.com/channel/UCJSzROr1mOLYLQx-7Kt0GxQ"}}
+</script>
 <meta name="claude:search" content="SequenzA risolve sequenze pneumatiche come A+ B+ B− A−. Si scrive la sequenza e si ottengono segnali bloccanti, gruppi con cascata o passo passo, mappe di Karnaugh, schemi pneumatici ISO ed elettropneumatici, simulazione animata dei cilindri e un correttore per gli esercizi degli studenti. Simile a un simulatore didattico di pneumatica.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,6 +173,8 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 .eqlist{display:grid;gap:4px;font:500 18px "Space Grotesk",sans-serif;margin:8px 0 14px}
 .sch .pl{stroke-dasharray:6 3}
 .sch text.pn{font-size:10px}
+.prova{max-width:none;margin:0 0 clamp(14px,1.6vw,22px);padding:12px 16px;border-radius:10px;background:#e9f6ef;color:#062a1c;font-size:18px;font-weight:600}
+.prova a{color:#00633a}
 /* presentazione */
 html{scroll-padding-top:72px}
 .top{align-items:center;gap:14px clamp(20px,3vw,48px)}
@@ -201,6 +213,7 @@ footer a.yt svg{width:20px;height:14px}
 <div class="brand"><svg class="logo" viewBox="0 0 80 40" aria-hidden="true"><rect x="2" y="9" width="40" height="22" rx="3"/><rect class="pst" x="8" y="11" width="6" height="18"/><rect class="rd" x="14" y="17.5" width="40" height="5" rx="2"/></svg><h1>Sequenz<span>A</span></h1></div>
 <div class="claim"><p class="lead">Scrivi la sequenza. <b>Guarda i cilindri muoversi.</b></p><p>Segnali bloccanti, cascata, passo passo, mappe di Karnaugh, schemi ISO animati e un correttore per gli esercizi. Gratis, nel browser, anche da telefono.</p></div>
 </header>
+<p class="prova">Questa è una versione di prova: se desideri altre funzioni, <a href="https://www.youtube.com/post/UgkxVTLwklELNwPcZGis6wHuYFt5Xq54U21Y" target="_blank" rel="noopener">scrivilo nei commenti su YouTube</a>.</p>
 <div class="grid">
 <form class="card" id="f">
 <label class="t" for="seq">Sequenza</label>
@@ -241,7 +254,7 @@ footer a.yt svg{width:20px;height:14px}
 </ol></div></section>
 
 <div class="band navband" style="padding-block:0"><div class="wrap">
-<nav class="links" aria-label="Sezioni"><a href="#soluzione">Soluzione</a><a href="#correttore">Correttore</a><a href="#pneumatico">Schema pneumatico</a><a href="#elettro">Schema elettropneumatico</a><a href="#karnaugh">Mappe di Karnaugh</a></nav>
+<nav class="links" aria-label="Sezioni"><a href="#soluzione">Soluzione</a><a href="#correttore">Correttore</a><a href="#pneumatico">Schema pneumatico</a><a href="#elettro">Schema elettropneumatico</a><a href="#karnaugh">Mappe di Karnaugh</a><a href="#guida">Guida</a></nav>
 </div></div>
 
 <section class="band" id="soluzione"><div class="wrap">
@@ -280,6 +293,20 @@ footer a.yt svg{width:20px;height:14px}
 <div id="ka"></div>
 </div></section>
 
+<section class="band" id="guida"><div class="wrap">
+<h2>Pneumatica: guida alle sequenze</h2>
+<p>La pneumatica usa l'aria compressa per produrre movimento. In un impianto automatico i cilindri compiono le corse, le valvole distributrici li comandano e i finecorsa segnalano quando una corsa è finita.</p>
+<h3>Come si legge una sequenza pneumatica</h3>
+<p>Ogni lettera è un cilindro: + indica lo stelo che esce, − lo stelo che rientra. In A+ B+ B− A− esce A, poi esce B, poi rientra B e infine rientra A.</p>
+<h3>Che cos'è un segnale bloccante</h3>
+<p>È un segnale ancora attivo quando serve il comando opposto sulla stessa valvola. La valvola riceve due comandi contrari e il ciclo si ferma.</p>
+<h3>Che cos'è il metodo della cascata</h3>
+<p>La sequenza si divide in gruppi in cui ogni cilindro compare una sola volta. L'aria alimenta un gruppo alla volta, così i segnali bloccanti vengono tolti quando non servono più.</p>
+<h3>Che differenza c'è tra passo passo massimo e minimo</h3>
+<p>Nel passo passo massimo ogni movimento ha la sua linea e la sua memoria. Nel passo passo minimo linee e memorie sono una per gruppo, quindi servono meno valvole.</p>
+<h3>A cosa servono le mappe di Karnaugh in pneumatica</h3>
+<p>Servono a ricavare e semplificare le equazioni logiche dei comandi a partire dallo stato dei finecorsa. Se lo stesso stato si ripete in passi diversi, si aggiungono delle memorie.</p>
+</div></section>
 <footer class="band"><div class="wrap">
 <div><p class="by">SequenzA, creata da Tommaso Di Leo</p><p>Cilindri a doppio effetto, valvole bistabili, partenza con stelo dentro o fuori, fino a 4 cilindri.</p></div>
 <a class="yt" href="https://www.youtube.com/channel/UCJSzROr1mOLYLQx-7Kt0GxQ" target="_blank" rel="noopener"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="4" fill="#fff"/><path d="M8 4l5 3-5 3z" fill="#e62117"/></svg>Canale YouTube</a>
