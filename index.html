@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SequenzA</title>
+<meta name="claude:search" content="SequenzA risolve sequenze pneumatiche come A+ B+ B− A−. Si scrive la sequenza e si ottengono segnali bloccanti, gruppi con cascata o passo passo, mappe di Karnaugh, schemi pneumatici ISO ed elettropneumatici, simulazione animata dei cilindri e un correttore per gli esercizi degli studenti. Simile a un simulatore didattico di pneumatica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e6f2ec);--mute:light-dark(#545b63,#9db5a8);--g:#00a862;--gd:light-dark(#00804a,#3fd08f);--band:light-dark(#00a862,#00663b);--mist:light-dark(#eafaf2,#0d2419);--rule:light-dark(#dbe3df,#1f3a2c);--card:light-dark(#fff,#0a1a12);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1680px;margin:0 auto}
+/* hero: industrial control panel, same in both themes */
+.hero{--ink:#e9f6ef;--mute:#9cc2ad;--rule:#1d5b41;--bg:#04190f;--card:#0a3626;--mist:#0f4630;--g:#19e08a;--gd:#19e08a;--warn:#ff6b5e;color-scheme:dark;background:#062a1c;color:var(--ink);padding-top:clamp(20px,2.4vw,40px);min-height:min(100vh,1080px)}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-bottom:clamp(16px,2vw,28px)}
+.top h1{font-size:clamp(38px,3.6vw,64px);letter-spacing:-.5px}
+.top h1 span{color:var(--g)}
+.top p{color:var(--mute);margin:0;font-size:clamp(16px,1.1vw,19px)}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(14px,1.4vw,24px);align-items:stretch}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.hero .card{border:1px solid var(--rule);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.screen{background:#04190f;border-radius:12px;border:1px solid var(--rule);padding:clamp(8px,1vw,16px)}
+.screen+.screen{margin-top:clamp(10px,1vw,16px)}
+.screen h3{margin:0 0 6px;font-size:15px;color:var(--mute);font-family:Inter,sans-serif;font-weight:600}
+.hero button{background:#0f4630;color:var(--ink)}
+.hero button.go{background:var(--g);color:#03140b;border-color:var(--g);font-size:17px;padding:0 22px}
+.hero button.stop{background:transparent}
+.hero input[type=text]{font-size:28px;border-color:var(--rule);background:#04190f;letter-spacing:1px}
+.hero .stat b{font-size:34px;color:var(--g)}
+.card{background:var(--card);border-radius:14px;padding:18px}
+label.t{display:block;font-weight:600;margin-bottom:6px}
+input[type=text]{width:100%;font:500 22px/1.2 "Space Grotesk",Inter,sans-serif;padding:10px 12px;border:2px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=text]:focus-visible,button:focus-visible,input:focus-visible+span{outline:3px solid var(--g);outline-offset:2px}
+.err{color:var(--warn);font-size:14px;min-height:20px;margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--g)}
+button.pre{min-height:36px;font-size:14px;padding:0 10px}
+button.go{background:var(--g);border-color:var(--g);color:#04140b;font-weight:600}
+button.stop{border-color:var(--warn);color:var(--warn)}
+.seg{display:grid;gap:6px;margin-top:14px}
+.seg label{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--rule);border-radius:10px;padding:10px 12px;cursor:pointer}
+.seg input{margin-top:5px;accent-color:var(--g);width:18px;height:18px}
+.seg label:has(input:checked){border-color:var(--g);background:var(--mist)}
+.seg b{display:block;font-weight:600}
+.seg small{color:var(--mute);font-size:13px}
+.stat{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+.stat div{font-size:13px;color:var(--mute)}
+.stat b{display:block;font:500 26px/1.1 "Space Grotesk",sans-serif;color:var(--ink)}
+.simbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.simbar .sp{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:14px;color:var(--mute)}
+.simbar input[type=range]{accent-color:var(--g);width:110px}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;margin:8px 0 2px}
+.ln{display:inline-block;padding:2px 9px;border-radius:20px;border:2px solid var(--rule);font-weight:600;font-size:13px}
+.ln.on{background:var(--g);border-color:var(--g);color:#04140b}
+.pill{font-weight:600}
+.pill.on{color:var(--gd)}
+svg{display:block;width:100%;height:auto}
+.sim text,.cp text{fill:#e9f6ef;font:15px Inter,sans-serif}
+.sim text.big{font:600 44px "Space Grotesk",sans-serif;fill:#19e08a}
+.sim text.dir{fill:#19e08a;font:600 22px "Space Grotesk",sans-serif}
+.sim text.lbl{fill:#9cc2ad;font-size:14px}
+.sim .led{fill:#123a2a;stroke:#2b6b50}
+.sim .led.on{fill:#19e08a;stroke:#8dffc6}
+.sim .halo{fill:#19e08a;opacity:0}
+.sim .halo.on{opacity:.28}
+.sim .air{fill:#45b4ff;opacity:0}
+.sim .air.on{opacity:.38}
+.cp line,.cp polyline{fill:none}
+.cp .grid{stroke:#1d5b41}
+.cp polyline.tr{stroke:#19e08a;stroke-width:4;stroke-linejoin:round}
+.cp rect.cur{fill:#19e08a;opacity:.16}
+.cp rect.gb{fill:#0f4630;stroke:#1d5b41}
+.cp text.gl{fill:#19e08a;font-weight:600}
+nav.links{display:flex;gap:8px;overflow-x:auto;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav.links a{flex:none;color:var(--ink);text-decoration:none;border:2px solid var(--rule);border-radius:20px;padding:6px 14px;font-weight:500}
+nav.links a:hover{border-color:var(--g)}
+.groups{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.groups div{border:2px solid var(--g);border-radius:10px;padding:8px 12px}
+.groups b{font-family:"Space Grotesk",sans-serif;color:var(--gd);margin-right:8px}
+.warnbox{border-left:4px solid var(--warn);padding:8px 12px;background:light-dark(#fff1f0,#2a1210);margin:8px 0;border-radius:0 8px 8px 0}
+.okbox{border-left:4px solid var(--g);padding:8px 12px;background:var(--mist);margin:8px 0;border-radius:0 8px 8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+code{font:500 15px "Space Grotesk",sans-serif;overflow-wrap:anywhere}
+.sch line,.sch rect,.sch polyline,.sch path,.sch circle{stroke:var(--ink);fill:none;stroke-width:1.8}
+.sch .air{stroke:#1673ff;stroke-width:4}
+.sch path.air,.sch path.airh{fill:#1673ff;stroke:#1673ff}
+.sch rect.chf{stroke:none;fill:transparent}
+.sch rect.chf.on{fill:rgba(22,115,255,.32)}
+.sch rect.aon{stroke:#1673ff;stroke-width:3;fill:rgba(22,115,255,.12)}
+.sch .cur{stroke:#e3262b;stroke-width:4}
+.sch rect.curf{fill:rgba(227,38,43,.25)}
+.sch .hit{fill:#ffb020;stroke:#b36b00}
+.sch line.rod{stroke-width:4}
+.sch text{fill:var(--ink);font:12px Inter,sans-serif;stroke:none}
+.sch text.b{font-weight:600}
+.sch text.s{fill:var(--gd);font-weight:600}
+.sch .dot{fill:var(--ink);stroke:none}
+
+.sch rect.blk{fill:var(--mist)}
+.sch .fill{fill:var(--ink)}
+.schwrap{border:1px solid var(--rule);border-radius:12px;padding:10px;background:var(--card)}
+.schwrap svg{min-width:640px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.kcard{border:1px solid var(--rule);border-radius:12px;padding:12px;background:var(--card)}
+.kcard h4{margin:0 0 6px;font:600 18px "Space Grotesk",sans-serif}
+.km{border-collapse:collapse;margin:6px 0;width:auto}
+.km td,.km th{border:1px solid var(--rule);width:38px;height:34px;text-align:center;padding:0;font:500 15px "Space Grotesk",sans-serif;vertical-align:middle}
+.km th{font-size:12px;color:var(--mute);background:var(--mist)}
+.km td.one{background:var(--mist);color:var(--gd);font-weight:600}
+.km td.dc{color:var(--mute)}
+.km .dots{display:flex;gap:2px;justify-content:center;height:6px}
+.km .dots i{width:6px;height:6px;border-radius:3px;display:block}
+.eq{font:500 16px "Space Grotesk",sans-serif;margin-top:6px;line-height:1.7}
+.eq span{padding:1px 6px;border-radius:6px;color:#fff;margin:0 1px;white-space:nowrap}
+.eq span.ov{padding:0;margin:0;background:none;color:inherit;text-decoration:overline}
+.note{font-size:13px;color:var(--mute)}
+footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+[hidden]{display:none!important}
+.mnote{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#0f4630;border:1px solid var(--g);font-size:14px}
+.seg label:has(input:disabled){opacity:.45;cursor:not-allowed;border-color:var(--rule);background:none}
+.ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.ctabs button[aria-selected=true]{background:var(--g);border-color:var(--g);color:#04140b;font-weight:600}
+.cform{display:grid;gap:10px;max-width:980px}
+.cform select,.cform input[type=text]{font:16px Inter,sans-serif;min-height:44px;border-radius:8px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 10px;max-width:100%}
+.cform input[type=text]{width:100%}
+.cform .row{display:grid;grid-template-columns:minmax(80px,120px) minmax(0,1fr);gap:10px;align-items:center}
+.cform .row b{font:600 18px "Space Grotesk",sans-serif}
+.cform label.chk{display:flex;gap:10px;align-items:center;min-height:44px;border:2px solid var(--rule);border-radius:10px;padding:6px 12px;cursor:pointer}
+.cform label.chk input{width:20px;height:20px;accent-color:var(--warn)}
+.res{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;max-width:980px}
+.res li{padding:8px 12px;border-radius:8px;background:var(--mist);border-left:4px solid var(--g)}
+.res li.ko{border-left-color:var(--warn);background:light-dark(#fff1f0,#2a1210)}
+.res li.info{border-left-color:#2b6cb0}
+.res li::before{content:"✓ ";font-weight:700;color:var(--gd)}
+.res li.ko::before{content:"✗ ";color:var(--warn)}
+.res li.info::before{content:"i ";color:#2b6cb0}
+.score{font:500 clamp(34px,4vw,52px)/1 "Space Grotesk",sans-serif;margin:14px 0 4px}
+.score small{font-size:17px;color:var(--mute);margin-left:10px}
+.sigs{display:grid;gap:6px;margin:12px 0 16px;max-width:1100px}
+.sig{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);align-items:center;gap:12px}
+.sig>span{font:500 16px "Space Grotesk",sans-serif}
+.steps{display:grid;font-size:13px;color:var(--mute)}
+.steps span{border-left:1px solid var(--rule);padding-left:6px}
+.track{position:relative;height:26px;background:var(--mist);border-radius:6px;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(var(--w) - 1px),var(--rule) calc(var(--w) - 1px),var(--rule) var(--w))}
+.track i{position:absolute;top:5px;bottom:5px;background:var(--g);border-radius:4px}
+.track b{position:absolute;top:0;bottom:0;background:var(--warn);opacity:.8;border-radius:4px;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.eqlist{display:grid;gap:4px;font:500 18px "Space Grotesk",sans-serif;margin:8px 0 14px}
+.sch .pl{stroke-dasharray:6 3}
+.sch text.pn{font-size:10px}
+/* presentazione */
+html{scroll-padding-top:72px}
+.top{align-items:center;gap:14px clamp(20px,3vw,48px)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:clamp(64px,6vw,96px);height:auto;flex:none}
+.logo rect{fill:#0f4630;stroke:#19e08a;stroke-width:2}
+.logo .pst{fill:#19e08a;stroke:none;animation:pst 3s ease-in-out infinite}
+.logo .rd{fill:#e9f6ef;stroke:none;animation:pst 3s ease-in-out infinite}
+@keyframes pst{0%,15%{transform:translateX(0)}45%,65%{transform:translateX(18px)}95%,100%{transform:translateX(0)}}
+.claim{flex:1 1 420px}
+.top .lead{font:500 clamp(22px,2.3vw,34px)/1.15 "Space Grotesk",Inter,sans-serif;color:var(--ink);margin:0 0 6px;max-width:none}
+.top .lead b{color:var(--g);font-weight:500}
+.how{background:#0a3626;color:#e9f6ef;padding-block:clamp(18px,2.4vw,30px)}
+.how ol{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 22px}
+.how li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:start}
+.how svg{grid-row:span 2;width:44px;height:44px}
+.how svg *{fill:none;stroke:#19e08a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.how svg text{fill:#19e08a;stroke:none;font:600 15px "Space Grotesk",sans-serif}
+.how b{font:600 18px "Space Grotesk",sans-serif}
+.how span{color:#b9d8c7;font-size:15px;line-height:1.45}
+.navband{background:var(--bg)}
+@media(min-width:900px){.navband{position:sticky;top:0;z-index:5}}
+nav.links a[href="#correttore"]{border-color:var(--g)}
+footer.band .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+footer .by{font:500 17px "Space Grotesk",sans-serif;color:var(--ink)}
+footer a.yt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;background:#e62117;color:#fff;font-weight:600;text-decoration:none}
+footer a.yt:hover{background:#c41a12}
+footer a.yt svg{width:20px;height:14px}
+@media(prefers-reduced-motion:reduce){.logo .pst,.logo .rd{animation:none}}
+@media(max-width:980px){.grid>.card:last-child{order:-1}}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+<header class="top">
+<div class="brand"><svg class="logo" viewBox="0 0 80 40" aria-hidden="true"><rect x="2" y="9" width="40" height="22" rx="3"/><rect class="pst" x="8" y="11" width="6" height="18"/><rect class="rd" x="14" y="17.5" width="40" height="5" rx="2"/></svg><h1>Sequenz<span>A</span></h1></div>
+<div class="claim"><p class="lead">Scrivi la sequenza. <b>Guarda i cilindri muoversi.</b></p><p>Segnali bloccanti, cascata, passo passo, mappe di Karnaugh, schemi ISO animati e un correttore per gli esercizi. Gratis, nel browser, anche da telefono.</p></div>
+</header>
+<div class="grid">
+<form class="card" id="f">
+<label class="t" for="seq">Sequenza</label>
+<input type="text" id="seq" value="A+ B+ B- A-" autocomplete="off" spellcheck="false" aria-describedby="err">
+<p class="err" id="err" role="alert"></p>
+<div class="chips" id="pre"></div>
+<div class="seg" id="segm" role="radiogroup" aria-label="Metodo">
+<label><input type="radio" name="method" id="m-diretto" value="diretto" disabled><span><b>Nessun segnale bloccante</b><small>Non si applica nessuna delle tecniche: circuito diretto</small></span></label>
+<label><input type="radio" name="method" id="m-cascata" value="cascata" checked><span><b>Cascata</b><small>Gruppi senza cilindri ripetuti, memorie 5/2 in cascata</small></span></label>
+<label><input type="radio" name="method" id="m-max" value="max"><span><b>Passo passo massimo</b><small>Una linea e una memoria per ogni movimento</small></span></label>
+<label><input type="radio" name="method" id="m-min" value="min"><span><b>Passo passo minimo</b><small>Una linea per gruppo, memorie 3/2</small></span></label>
+<label><input type="radio" name="method" id="m-karnaugh" value="karnaugh"><span><b>Mappe di Karnaugh</b><small>Equazioni logiche di finecorsa e memorie X</small></span></label>
+</div>
+<div class="stat" id="stat"></div>
+</form>
+
+<div class="card">
+<div class="simbar">
+<button type="button" class="go" id="bStart">START</button>
+<button type="button" class="stop" id="bStop">STOP</button>
+<button type="button" id="bOne">Ciclo singolo</button>
+<button type="button" id="bReset">Reset</button>
+<label class="sp" for="speed">Velocità <input type="range" id="speed" min="0.25" max="3" step="0.25" value="1"></label>
+</div>
+<div class="status" id="status"></div>
+<div class="screen"><svg class="sim" id="sim" viewBox="0 0 1000 200" role="img" aria-label="Simulazione dei cilindri"></svg></div>
+<div class="screen"><h3>Diagramma corsa-passo</h3><svg class="cp" id="cp" viewBox="0 0 1000 160" role="img" aria-label="Diagramma corsa-passo"></svg></div>
+</div>
+</div>
+</div></section>
+
+<section class="band how" aria-label="Come funziona"><div class="wrap"><ol>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="8" width="38" height="28" rx="6"/><text x="22" y="27" text-anchor="middle">A+</text></svg><b>Scrivi la sequenza</b><span>Per esempio A+ B+ B− A−, fino a 4 cilindri. Oppure tocca un esempio.</span></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 14h24l-6-6M36 30H12l6 6"/></svg><b>Scegli il metodo</b><span>Cascata, passo passo massimo o minimo, mappe di Karnaugh.</span></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><path d="M18 14l12 8-12 8z"/></svg><b>Premi START</b><span>I cilindri si muovono e gli schemi si animano: aria in blu, corrente in rosso.</span></li>
+<li><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="5" width="34" height="34" rx="8"/><path d="M13 23l6 6 12-14"/></svg><b>Mettiti alla prova</b><span>Nel correttore risolvi da solo: la pagina trova gli errori e li spiega.</span></li>
+</ol></div></section>
+
+<div class="band navband" style="padding-block:0"><div class="wrap">
+<nav class="links" aria-label="Sezioni"><a href="#soluzione">Soluzione</a><a href="#correttore">Correttore</a><a href="#pneumatico">Schema pneumatico</a><a href="#elettro">Schema elettropneumatico</a><a href="#karnaugh">Mappe di Karnaugh</a></nav>
+</div></div>
+
+<section class="band" id="soluzione"><div class="wrap">
+<h2>Soluzione passo passo</h2>
+<div id="sol"></div>
+</div></section>
+
+<section class="band" id="correttore" style="background:var(--mist)"><div class="wrap">
+<h2>Correttore</h2>
+<p>Risolvi la sequenza scritta in alto e fai controllare la tua soluzione: il correttore spiega ogni errore e simula il tuo circuito.</p>
+<div class="ctabs" role="tablist">
+<button type="button" role="tab" id="ct-b" aria-selected="true">Segnali bloccanti</button>
+<button type="button" role="tab" id="ct-g" aria-selected="false">Gruppi e comandi</button>
+<button type="button" role="tab" id="ct-k" aria-selected="false">Equazioni di Karnaugh</button>
+</div>
+<div id="cp-b" class="cform"></div>
+<div id="cp-g" class="cform" hidden></div>
+<div id="cp-k" class="cform" hidden></div>
+</div></section>
+
+<section class="band" id="pneumatico"><div class="wrap">
+<h2>Schema pneumatico</h2>
+<p class="note">Simboli secondo ISO 1219-1: linee di lavoro continue, linee di pilotaggio tratteggiate. Durante la simulazione le valvole commutano, i pistoni si muovono e le linee in pressione diventano <b style="color:#1673ff">blu</b>.</p>
+<div class="scroll schwrap" id="pn"></div>
+</div></section>
+
+<section class="band" id="elettro" style="background:var(--mist)"><div class="wrap">
+<h2>Schema elettropneumatico</h2>
+<p class="note">Schema a contatti verticale secondo IEC 60617: +24 V in alto, 0 V in basso. Valvole 5/2 bistabili a doppio solenoide, finecorsa magnetici a0, a1, … Durante la simulazione i contatti si aprono e si chiudono e i conduttori in tensione diventano <b style="color:#e3262b">rossi</b>.</p>
+<div id="elnote"></div>
+<div class="scroll schwrap" id="el"></div>
+</div></section>
+
+<section class="band" id="karnaugh"><div class="wrap">
+<h2>Mappe di Karnaugh</h2>
+<div id="ka"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<div><p class="by">SequenzA, creata da Tommaso Di Leo</p><p>Cilindri a doppio effetto, valvole bistabili, tutti i cilindri rientrati a riposo, fino a 4 cilindri.</p></div>
+<a class="yt" href="https://www.youtube.com/channel/UCJSzROr1mOLYLQx-7Kt0GxQ" target="_blank" rel="noopener"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="4" fill="#fff"/><path d="M8 4l5 3-5 3z" fill="#e62117"/></svg>Canale YouTube</a>
+</div></footer>
+
+<script>
+{
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COL = ['#00a862', '#2b6cb0', '#c05621', '#805ad5', '#d53f8c', '#2c7a7b'];
+const PRESETS = ['A+ B+ B- A-', 'A+ A- B+ B-', 'A+ B+ A- B-', 'A+ B+ C+ C- B- A-', 'A+ B+ B- C+ C- A-'];
+const mvN = (m) => m.c + (m.d ? '+' : '−');
+const sen = (m) => m.c.toLowerCase() + (m.d ? '1' : '0');
+const pretty = (s) => s.replace(/~X(\d)/g, 'X\u0304$1');
+
+// ---------- analysis
+function parse(txt) {
+  const t = txt.toUpperCase().replace(/[−–]/g, '-');
+  const rest = t.replace(/[A-Z]\s*[+-]/g, '').replace(/[\s,;\/]/g, '');
+  if (rest) throw `Simbolo non riconosciuto: "${rest[0]}". Scrivi i movimenti così: A+ B+ B- A-`;
+  const mv = (t.match(/[A-Z]\s*[+-]/g) || []).map((s) => ({ c: s[0], d: s.slice(-1) === '+' ? 1 : 0 }));
+  if (mv.length < 2) throw 'Servono almeno due movimenti.';
+  if (mv.length > 12) throw 'Il prototipo gestisce fino a 12 movimenti.';
+  const pos = {};
+  for (const m of mv) {
+    if ((pos[m.c] ?? 0) === m.d) throw `${mvN(m)}: il cilindro ${m.c} è già ${m.d ? 'fuori' : 'dentro'}. Ogni cilindro parte rientrato e alterna + e −.`;
+    pos[m.c] = m.d;
+  }
+  for (const c in pos) if (pos[c]) throw `Il cilindro ${c} resta fuori alla fine del ciclo: aggiungi ${c}-.`;
+  const cyl = [...new Set(mv.map((m) => m.c))].sort();
+  if (cyl.length > 4) throw 'Il prototipo gestisce fino a 4 cilindri.';
+  return { mv, cyl };
+}
+const split = (mv) => {
+  const U = []; let g = [];
+  mv.forEach((m, i) => { if (g.some((j) => mv[j].c === m.c)) { U.push(g); g = []; } g.push(i); });
+  U.push(g); return U;
+};
+const mergeLast = (mv, U) => {
+  if (U.length > 2) { const L = U[U.length - 1], F = U[0]; if (!L.some((i) => F.some((j) => mv[j].c === mv[i].c))) return { G: [[...L, ...F], ...U.slice(1, -1)], merged: true }; }
+  return { G: U.map((g) => [...g]), merged: false };
+};
+// signal of movement i = end sensor of movement i-1; active from step i until that cylinder moves again (step k)
+function signals(mv) {
+  const N = mv.length;
+  return mv.map((m, i) => {
+    const p = (i - 1 + N) % N, Y = mv[p].c;
+    let k = i; while (mv[k].c !== Y) k = (k + 1) % N;
+    let j = (i + 1) % N; while (mv[j].c !== m.c) j = (j + 1) % N;
+    const len = (k - i + N) % N, blocks = len > 0 && (j - i + N) % N < len;
+    return { i, sig: sen(mv[p]), k, len, opp: j, blocks };
+  });
+}
+
+function plan(txt, method) {
+  const { mv: all, cyl } = parse(txt), asked = method; let mv = all, reps = 1;
+  // nessun segnale bloccante = nessun metodo, sempre: circuito diretto
+  if (!signals(all).some((s) => s.blocks)) {
+    method = 'diretto';
+    // senza bloccanti le corse ripetute sono lo stesso ciclo scritto più volte: basta il ciclo base
+    let p = 1; while (all.length % p || !all.every((m, i) => mvN(m) === mvN(all[i % p]))) p++;
+    mv = all.slice(0, p); reps = all.length / p;
+  }
+  const N = mv.length, sig = signals(mv), block = sig.filter((s) => s.blocks), K = karnaugh(mv, cyl);
+  const U = split(mv);
+  let G, merged = false;
+  if (method === 'diretto') G = [mv.map((_, i) => i)];
+  else if (method === 'karnaugh') G = K.KG ? K.KG.map((g) => [...g]) : [mv.map((_, i) => i)];
+  else if (method === 'max') G = mv.map((_, i) => [i]);
+  else if (method === 'min') G = U.map((g) => [...g]);
+  else ({ G, merged } = mergeLast(mv, U));
+  const n = G.length, gOf = [];
+  G.forEach((g, k) => g.forEach((i) => (gOf[i] = k)));
+  const cmd = [];
+  G.forEach((g, k) => g.forEach((i, j) => (cmd[i] = { g: k, via: j ? g[j - 1] : null, start: false })));
+  let sw = G.map((g, k) => ({ g: k, via: g[g.length - 1], to: (k + 1) % n, start: false }));
+  if (method === 'diretto') { cmd.forEach((c, i) => (c.via = (i - 1 + N) % N)); cmd[0].start = true; sw = [{ g: 0, via: null, to: 0, start: false }]; }
+  else if (cmd[0].via === null) sw[(gOf[0] - 1 + n) % n].start = true; else cmd[0].start = true;
+  return { mv, cyl, N, U, G, n, merged, gOf, cmd, sw, rest: gOf[N - 1], sig, block, reps, method, asked, K };
+}
+const grouped = (P) => P.method !== 'diretto' && P.method !== 'karnaugh';
+
+// ---------- Karnaugh
+function qm(nv, ones, dc) {
+  if (!ones.length) return [];
+  let cur = [...ones, ...dc].map((v) => ({ v, m: 0 })); const primes = new Map();
+  while (cur.length) {
+    const nx = new Map(), used = new Set();
+    for (let i = 0; i < cur.length; i++) for (let j = i + 1; j < cur.length; j++) {
+      const a = cur[i], b = cur[j]; if (a.m !== b.m) continue;
+      const d = a.v ^ b.v; if (!d || (d & (d - 1))) continue;
+      used.add(i); used.add(j); const t = { v: a.v & ~d, m: a.m | d }; nx.set(t.v + '/' + t.m, t);
+    }
+    cur.forEach((t, i) => { if (!used.has(i)) primes.set(t.v + '/' + t.m, t); });
+    cur = [...nx.values()];
+  }
+  const P = [...primes.values()], cov = (p, x) => (x & ~p.m) === (p.v & ~p.m);
+  const bits = (m) => { let c = 0; while (m) { c += m & 1; m >>= 1; } return c; };
+  const left = new Set(ones), sol = [];
+  for (const x of ones) { const c = P.filter((p) => cov(p, x)); if (c.length === 1 && !sol.includes(c[0])) sol.push(c[0]); }
+  sol.forEach((p) => ones.forEach((x) => { if (cov(p, x)) left.delete(x); }));
+  while (left.size) {
+    let best = null, bs = -1;
+    for (const p of P) { const c = [...left].filter((x) => cov(p, x)).length; const s = c * 100 + bits(p.m); if (c && s > bs) { bs = s; best = p; } }
+    sol.push(best); [...left].forEach((x) => { if (cov(best, x)) left.delete(x); });
+  }
+  return sol;
+}
+function karnaugh(mv, cyl) {
+  const N = mv.length, nc = cyl.length;
+  const pos = Object.fromEntries(cyl.map((c) => [c, 0])), before = [];
+  mv.forEach((m) => { before.push(cyl.map((c) => pos[c]).join('')); pos[m.c] = m.d; });
+  const conflict = new Set(before).size < before.length;
+  let KG = null, k = 0, codes = [];
+  if (conflict) { KG = mergeLast(mv, split(mv)).G; k = Math.ceil(Math.log2(KG.length)); for (let q = 0; q < KG.length; q++) codes.push(q ^ (q >> 1)); }
+  const gK = []; if (KG) KG.forEach((g, q) => g.forEach((i) => (gK[i] = q)));
+  const vars = [...cyl.map((c) => c.toLowerCase()), ...Array.from({ length: k }, (_, b) => 'X' + (b + 1))];
+  const nv = vars.length, acts = [];
+  cyl.forEach((c, ci) => { acts.push({ name: c + '+', v: ci, d: 1 }); acts.push({ name: c + '−', v: ci, d: 0 }); });
+  for (let b = 0; b < k; b++) { acts.push({ name: 'X' + (b + 1) + '+', v: nc + b, d: 1 }); acts.push({ name: 'X' + (b + 1) + '−', v: nc + b, d: 0 }); }
+  const aIdx = (v, d) => acts.findIndex((a) => a.v === v && a.d === d);
+  const st = new Array(nv).fill(0);
+  if (KG) { const c = codes[gK[N - 1]]; for (let b = 0; b < k; b++) st[nc + b] = (c >> (k - 1 - b)) & 1; }
+  const ext = [];
+  const push = (a) => { ext.push({ s: [...st], a }); st[acts[a].v] = acts[a].d; };
+  const path = (from, to) => {
+    const used = new Set(codes), prev = new Map([[from, null]]), q = [from];
+    while (q.length) { const x = q.shift(); if (x === to) break; for (let b = 0; b < k; b++) { const y = x ^ (1 << b); if (prev.has(y) || (y !== to && used.has(y))) continue; prev.set(y, x); q.push(y); } }
+    const p = []; let x = to; while (prev.get(x) != null) { p.unshift([prev.get(x), x]); x = prev.get(x); } return p;
+  };
+  for (let i = 0; i < N; i++) {
+    if (KG) {
+      const gp = gK[(i - 1 + N) % N], gi = gK[i];
+      if (gp !== gi) for (const [a, b] of path(codes[gp], codes[gi])) { const bit = a ^ b, t = Math.round(Math.log2(bit)); push(aIdx(nc + (k - 1 - t), b & bit ? 1 : 0)); }
+    }
+    push(aIdx(cyl.indexOf(mv[i].c), mv[i].d));
+  }
+  const next = new Map(); let dup = false;
+  ext.forEach((e) => { const m = e.s.reduce((x, b) => x * 2 + b, 0); if (next.has(m) && next.get(m) !== e.a) dup = true; next.set(m, e.a); });
+  const maps = acts.map((a, ai) => {
+    const val = new Array(1 << nv).fill('-'), opp = aIdx(a.v, 1 - a.d);
+    for (const [m, nx] of next) { const bit = (m >> (nv - 1 - a.v)) & 1; val[m] = nx === ai ? '1' : bit === a.d && nx !== opp ? '-' : '0'; }
+    const ones = [], dc = []; val.forEach((x, m) => { if (x === '1') ones.push(m); else if (x === '-') dc.push(m); });
+    return { a, ai, val, terms: qm(nv, ones, dc) };
+  });
+  return { vars, nv, nc, k, KG, codes, ext, acts, maps, conflict, dup, first: ext[0].a };
+}
+const lits = (K, t) => { const l = []; for (let v = 0; v < K.nv; v++) { const bit = 1 << (K.nv - 1 - v); if (!(t.m & bit)) l.push({ v, b: t.v & bit ? 1 : 0 }); } return l; };
+const litTxt = (K, { v, b }) => (v < K.nc ? K.vars[v] + b : b ? K.vars[v] : '~' + K.vars[v]);
+const termTxt = (K, t) => { const l = lits(K, t); return l.length ? l.map((x) => litTxt(K, x)).join('·') : '1'; };
+const eqTxt = (K, mp) => (mp.terms.length ? mp.terms.map((t) => termTxt(K, t)).join(' + ') : '0') + (mp.ai === K.first ? ' · marcia' : '');
+
+// ---------- SVG helpers and ISO 1219 symbols
+const L = (x1, y1, x2, y2, c = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${c ? ` class="${c}"` : ''}/>`;
+const PL = (pts, c = '') => `<polyline points="${pts.map((p) => p.join(',')).join(' ')}"${c ? ` class="${c}"` : ''}/>`;
+const T = (x, y, s, c = '', a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}"${c ? ` class="${c}"` : ''}>${esc(s)}</text>`;
+const DOT = (x, y) => `<circle cx="${x}" cy="${y}" r="3" class="dot"/>`;
+const AR = (x1, y1, x2, y2, c = '') => {
+  const a = Math.atan2(y2 - y1, x2 - x1), bx = x2 - 6 * Math.cos(a), by = y2 - 6 * Math.sin(a), s = Math.sin(a) * 3, k = Math.cos(a) * 3;
+  return L(x1, y1, bx, by, c) + `<path class="fill${c ? ' airh' : ''}" d="M${x2} ${y2} L${bx - s} ${by + k} L${bx + s} ${by - k} Z"/>`;
+};
+// animation state (null = static drawing at rest)
+let ST = null;
+const AIR = (b) => (ST && b ? 'air' : '');
+const TB = (x, y) => L(x, y, x, y - 8) + L(x - 5, y - 8, x + 5, y - 8); // port blocked inside a square (bottom edge at y)
+const EXH = (x, y) => L(x, y, x, y + 5) + `<path d="M${x - 5} ${y + 5} h10 l-5 8 z"/>`; // exhaust to atmosphere
+const SRC = (x, y) => L(x, y, x, y + 8, AIR(1)) + `<circle cx="${x}" cy="${y + 17}" r="9"/><path d="M${x} ${y + 11} l5 9 h-10 z"/>`; // pneumatic pressure source
+// 5/2 bistable valve with pneumatic pilots 14 (left) and 12 (right). Ports are fixed under the rest square (right);
+// the body slides by one square when the valve switches (v = 1, pilot 14), as in ISO 1219 animated symbols.
+// x = boundary of the squares at rest; pilot lines arrive at x-62 (14) and x+106 (12)
+function v52(x, y, v = 0, p14 = false, p12 = false) {
+  const o = v ? 44 : 0, E1 = x - 44 + o, E2 = x + o;
+  let s = `<rect x="${E1}" y="${y}" width="44" height="36"/><rect x="${E2}" y="${y}" width="44" height="36"/>`;
+  s += AR(E1 + 22, y + 36, E1 + 11, y + 1, AIR(v === 1)) + AR(E1 + 33, y + 1, E1 + 36, y + 35) + TB(E1 + 8, y + 36);
+  s += AR(E2 + 22, y + 36, E2 + 33, y + 1, AIR(v === 0)) + AR(E2 + 11, y + 1, E2 + 8, y + 35) + TB(E2 + 36, y + 36);
+  s += `<path d="M${E1} ${y + 18} l-9 -6 v12 z" class="${AIR(p14)}"/>` + L(x - 62, y + 18, E1 - 9, y + 18, AIR(p14));
+  s += `<path d="M${E2 + 44} ${y + 18} l9 -6 v12 z" class="${AIR(p12)}"/>` + L(E2 + 53, y + 18, x + 106, y + 18, AIR(p12));
+  s += EXH(x + 8, y + 36) + EXH(x + 36, y + 36) + L(x + 22, y + 36, x + 22, y + 44, AIR(1)) + SRC(x + 22, y + 44);
+  s += T(x + 5, y - 3, '4', 'pn', 'end') + T(x + 39, y - 3, '2', 'pn') + T(x + 26, y + 48, '1', 'pn') + T(x + 3, y + 50, '5', 'pn', 'end') + T(x + 41, y + 50, '3', 'pn');
+  s += T(E1 - 11, y + 10, '14', 'pn', 'end') + T(E2 + 55, y + 10, '12', 'pn');
+  return s;
+}
+// 3/2 NC roller valve with spring return: output 2 at (px,y), input 1 at (px-6,y+22), exhaust 3 at (px+6,y+22).
+// The body slides by one square when the roller is pressed (act).
+function v32r(px, y, name, act = false, sup = false) {
+  const o = act ? 22 : 0, E1 = px - 33 + o, E2 = px - 11 + o;
+  let s = `<rect x="${E1}" y="${y}" width="22" height="22"/><rect x="${E2}" y="${y}" width="22" height="22"/>`;
+  s += AR(E2 + 11, y + 1, E2 + 17, y + 21) + TB(E2 + 5, y + 22);
+  s += AR(E1 + 5, y + 21, E1 + 11, y + 1, AIR(act && sup)) + TB(E1 + 17, y + 22);
+  s += L(E1, y + 11, E1 - 7, y + 11) + `<circle cx="${E1 - 11}" cy="${y + 11}" r="4"${ST && act ? ' class="hit"' : ''}/>`;
+  s += `<path d="M${E2 + 22} ${y + 11} l${act ? '2 -5 l2 10 l2 -10 l2 5' : '3 -5 l3 10 l3 -10 l3 5'}"/>` + EXH(px + 6, y + 22);
+  return s + T(px - 50, y - 4, name, 's', 'end');
+}
+const PX0 = 210, PCW = 280, PVY = 150, PCY = 42;
+const pistonX = (x, p) => x - 56 + p * 70;
+function power(P, pil) {
+  const X0 = PX0, CW = PCW, VY = PVY, CY = PCY, cx = (c) => X0 + 110 + P.cyl.indexOf(c) * CW;
+  let s = '';
+  P.cyl.forEach((c, i) => {
+    const x = cx(c), lc = c.toLowerCase(), v = ST ? ST.v[i] : 0, pp = pistonX(x, ST ? S.pos[i] : 0);
+    s += `<rect id="sc${i}" class="chf${ST && v === 1 ? ' on' : ''}" x="${x - 60}" y="${CY}" width="${pp - x + 60}" height="30"/><rect id="sk${i}" class="chf${ST && v === 0 ? ' on' : ''}" x="${pp + 5}" y="${CY}" width="${x + 55 - pp}" height="30"/>`;
+    s += `<rect x="${x - 60}" y="${CY}" width="120" height="30"/>` + `<rect id="sp${i}" x="${pp}" y="${CY}" width="5" height="30" class="fill"/>` + `<line id="sr${i}" x1="${pp + 5}" y1="${CY + 15}" x2="${pp + 136}" y2="${CY + 15}" class="rod"/>`;
+    s += L(x - 52, CY + 30, x - 52, CY + 36, AIR(v === 1)) + L(x + 52, CY + 30, x + 52, CY + 36, AIR(v === 0));
+    s += L(x - 53, CY - 4, x - 53, CY - 12) + L(x + 17, CY - 4, x + 17, CY - 12) + T(x - 53, CY - 16, lc + '0', 's', 'middle') + T(x + 17, CY - 16, lc + '1', 's', 'middle');
+    s += T(x - 74, CY + 20, `${i + 1}A`, 'b', 'end') + T(x - 74, CY + 36, c, 's', 'end');
+    s += v52(x, VY, v, ST && pil(i, 1), ST && pil(i, 0)) + T(x - 70, VY + 40, `${i + 1}V1`, 'b', 'end');
+    s += PL([[x + 11, VY], [x + 11, VY - 24], [x - 52, VY - 24], [x - 52, CY + 36]], AIR(v === 1)) + PL([[x + 33, VY], [x + 33, VY - 40], [x + 52, VY - 40], [x + 52, CY + 36]], AIR(v === 0));
+  });
+  return { s, X0, CW, VY, cx };
+}
+function pneu(P) {
+  if (P.method === 'karnaugh') return pneuK(P);
+  const { mv, cyl, n, cmd, sw, method } = P;
+  const pil = (ci, d) => mv.some((m, i) => m.c === cyl[ci] && m.d === d && ST.cmd[i]);
+  const { s: base, X0, CW, VY, cx } = power(P, pil);
+  const dir = method === 'diretto', yL = (g) => 262 + g * 26, yS = yL(n - 1) + 58;
+  const nsw = dir ? 0 : sw.length, Wd = X0 + cyl.length * CW + 30, Hd = Math.max(yS + 76, yS + 46 + nsw * 62);
+  const lineOn = (g) => ST && (dir || ST.g === g);
+  let s = base;
+  if (dir) s += SRC(60, yL(0) - 34) + L(60, yL(0) - 34 + 26, 60, yL(0), AIR(1)) + L(60, yL(0), Wd - 16, yL(0), AIR(1)) + T(76, yL(0) - 8, 'alimentazione', 'b');
+  else {
+    const mem = method === 'cascata' ? `${Math.max(1, n - 1)} valvol${n - 1 > 1 ? 'e' : 'a'} 5/2` : `${n} valvole 3/2`;
+    s += `<rect x="16" y="${yL(0) - 20}" width="128" height="${(n - 1) * 26 + 40}" class="blk"/>` + T(24, yL(0) - 30, 'Memorie di gruppo', 'b') + T(24, yL(n - 1) + 34, mem);
+    for (let g = 0; g < n; g++) s += T(28, yL(g) + 4, `L${g + 1}`, 'b') + L(144, yL(g), Wd - 16, yL(g), 'line ' + AIR(lineOn(g)));
+  }
+  mv.forEach((m, i) => {
+    const x = cx(m.c), px = m.d ? x - 62 : x + 106, c = cmd[i], on = ST && ST.cmd[i];
+    if (c.via === null) { s += L(px, VY + 18, px, yL(c.g), 'pl ' + AIR(on)) + DOT(px, yL(c.g)); return; }
+    const fx = px + 34, name = sen(mv[c.via]), sup = lineOn(c.g) && (!c.start || ST.m);
+    s += v32r(px, yS, name, ST && ST.s[name], sup) + L(px, yS, px, VY + 18, 'pl ' + AIR(on)) + PL([[px - 6, yS + 22], [px - 6, yS + 36], [fx, yS + 36], [fx, yL(c.g)]], AIR(sup)) + DOT(fx, yL(c.g));
+    if (c.start) s += `<rect x="${fx - 15}" y="${yL(n - 1) + 14}" width="30" height="18" class="blk"/>` + T(fx, yL(n - 1) + 27, 'M0', 'b', 'middle');
+  });
+  if (!dir) sw.forEach((w, k) => {
+    const px = 92, y = yS + 36 + k * 62, fx = 150 + k * 8, name = sen(mv[w.via]), sup = lineOn(w.g) && (!w.start || ST.m), on = ST && ST.sw[k];
+    s += v32r(px, y, name, ST && ST.s[name], sup) + L(px, y, px, y - 10, 'pl ' + AIR(on)) + `<path d="M${px} ${y - 16} l-4 7 h8 z" class="fill${on ? ' airh' : ''}"/>` + T(px + 8, y - 8, `attiva L${w.to + 1}`);
+    s += PL([[px - 6, y + 22], [px - 6, y + 34], [fx, y + 34], [fx, yL(w.g)]], AIR(sup)) + DOT(fx, yL(w.g));
+    if (w.start) s += `<rect x="${fx - 2}" y="${y + 4}" width="30" height="18" class="blk"/>` + T(fx + 13, y + 17, 'M0', 'b', 'middle');
+  });
+  s += T(16, Hd - 8, 'M0 = memoria di marcia (START / STOP)');
+  return `<svg class="sch" viewBox="0 0 ${Wd} ${Hd}" style="max-width:${Wd}px">${s}</svg>`;
+}
+function pneuK(P) {
+  const { cyl } = P, K = P.K, nc = K.nc;
+  const { s: base, X0, CW, VY, cx } = power(P, (ci, d) => ST.eq[2 * ci + (d ? 0 : 1)]);
+  let s = base, maxY = 0;
+  const tag = (px, top, y, mp) => {
+    const lines = mp.terms.length ? mp.terms.map((t) => pretty(termTxt(K, t))) : ['0'];
+    if (mp.ai === K.first) lines.push('· marcia M0');
+    const w = Math.max(...lines.map((l) => l.length)) * 7 + 18, h = lines.length * 16 + 8, on = ST && ST.eq[mp.ai];
+    maxY = Math.max(maxY, y + h);
+    return L(px, top, px, y, 'pl ' + AIR(on)) + `<rect x="${px - w / 2}" y="${y}" width="${w}" height="${h}" class="blk${on ? ' aon' : ''}"/>` + lines.map((l, j) => T(px, y + 17 + j * 16, (j && j < mp.terms.length ? '+ ' : '') + l, '', 'middle')).join('');
+  };
+  cyl.forEach((c, ci) => { const x = cx(c); s += tag(x - 62, VY + 18, VY + 80, K.maps[2 * ci]) + tag(x + 106, VY + 18, VY + 80 + (ci % 2 ? 0 : 34), K.maps[2 * ci + 1]); });
+  const MY = maxY + 70;
+  for (let b = 0; b < K.k; b++) {
+    const x = X0 + 110 + b * CW, ms = K.maps[2 * nc + 2 * b], mr = K.maps[2 * nc + 2 * b + 1], xv = ST ? ST.x[b] : 0;
+    s += v52(x, MY, xv, ST && ST.eq[ms.ai], ST && ST.eq[mr.ai]) + T(x - 70, MY + 40, `X${b + 1}`, 'b', 'end');
+    s += L(x + 11, MY, x + 11, MY - 14, AIR(xv === 1)) + L(x + 33, MY, x + 33, MY - 14, AIR(xv === 0)) + T(x + 11, MY - 18, `X${b + 1}`, 's', 'middle') + T(x + 33, MY - 18, `X\u0304${b + 1}`, 's', 'middle');
+    s += tag(x - 62, MY + 18, MY + 80, ms) + tag(x + 106, MY + 18, MY + 80, mr);
+  }
+  const Wd = X0 + Math.max(cyl.length, K.k) * CW + 30, Hd = maxY + 50;
+  s += T(16, Hd - 26, 'Ogni riquadro è il segnale che arriva al pilotaggio: · = AND (valvola a due pressioni), + = OR (valvola selettrice).') + T(16, Hd - 8, 'X1, X2 = memorie 5/2: le uscite X e X̄ alimentano i finecorsa che compaiono nelle equazioni.');
+  return `<svg class="sch" viewBox="0 0 ${Wd} ${Hd}" style="max-width:${Wd}px">${s}</svg>`;
+}
+
+// ---------- electro-pneumatic ladder (IEC 60617)
+const sol = (P, m) => 'Y' + (P.cyl.indexOf(m.c) * 2 + (m.d ? 1 : 2));
+const marcia = () => ({ t: 'marcia', items: [{ t: 'bnc', l: 'STOP' }, { par: [[{ t: 'bno', l: 'START' }], [{ t: 'no', l: 'K0' }]] }, { t: 'K', l: 'K0' }] });
+function rungs(P) {
+  const { mv, cyl, G, n, cmd, sw, method } = P;
+  const R = [marcia()];
+  if (method === 'diretto') {
+    mv.forEach((m, i) => R.push({ t: mvN(m), items: [{ t: 'no', l: sen(mv[cmd[i].via]) }, ...(cmd[i].start ? [{ t: 'no', l: 'K0' }] : []), { t: 'Y', l: sol(P, m) }] }));
+    return { R, relays: 0, note: 'Nessun segnale bloccante: ogni solenoide è comandato dal finecorsa del movimento precedente. Il relè di marcia K0 è in serie al primo movimento.' };
+  }
+  if (method === 'karnaugh') {
+    const K = P.K, nc = K.nc;
+    const litC = (x, neg) => { const cylv = x.v < K.nc, name = cylv ? K.vars[x.v] + x.b : K.vars[x.v]; const no = cylv ? !neg : neg ? !x.b : !!x.b; return { t: no ? 'no' : 'nc', l: name }; };
+    const termC = (t) => { const l = lits(K, t); return l.length ? l.map((x) => litC(x, false)) : [{ t: 'w' }]; };
+    const negT = (t, k0) => { const br = lits(K, t).map((x) => [litC(x, true)]); if (k0) br.push([{ t: 'nc', l: 'K0' }]); return br.length === 1 ? br[0] : [{ par: br }]; };
+    const k0 = (mp) => (mp.ai === K.first ? [{ t: 'no', l: 'K0' }] : []);
+    for (let b = 0; b < K.k; b++) {
+      const ms = K.maps[2 * nc + 2 * b], mr = K.maps[2 * nc + 2 * b + 1], name = 'X' + (b + 1);
+      const hold = [{ t: 'no', l: name }, ...mr.terms.flatMap((t) => negT(t, mr.ai === K.first))];
+      R.push({ t: name, items: [{ par: [...ms.terms.map((t) => [...termC(t), ...k0(ms)]), hold] }, { t: 'K', l: name }] });
+    }
+    K.maps.slice(0, 2 * nc).forEach((mp) => {
+      if (!mp.terms.length) return;
+      const br = mp.terms.map((t) => [...termC(t), ...k0(mp)]), y = { t: 'Y', l: 'Y' + (mp.ai + 1) };
+      R.push({ t: mp.a.name, items: br.length === 1 ? [...br[0], y] : [{ par: br }, y] });
+    });
+    return { R, relays: K.k, note: K.k ? `Ogni memoria X è un relè con autoritenuta: si eccita con l'equazione X+ e si diseccita quando è vera X−. I solenoidi seguono le equazioni delle mappe.` : 'Nessuna memoria: i solenoidi seguono direttamente le equazioni delle mappe.' };
+  }
+  const casc = method === 'cascata' || n < 3;
+  let line;
+  if (casc) {
+    const K = (g) => 'K' + g;
+    line = (g) => (g === 0 ? Array.from({ length: n - 1 }, (_, j) => ({ t: 'nc', l: K(j + 1) })) : g < n - 1 ? [{ t: 'no', l: K(g) }, { t: 'nc', l: K(g + 1) }] : [{ t: 'no', l: K(g) }]);
+    for (let g = 1; g < n; g++) {
+      const w = sw[g - 1], set = [...line(g - 1), { t: 'no', l: sen(mv[w.via]) }];
+      if (w.start) set.push({ t: 'no', l: 'K0' });
+      let reset;
+      if (g < n - 1) reset = [{ t: 'nc', l: K(g + 1) }];
+      else { const z = sw[n - 1], c = { t: 'nc', l: sen(mv[z.via]) }; reset = z.start ? [{ par: [[c], [{ t: 'nc', l: 'K0' }]] }] : [c]; }
+      R.push({ t: K(g), items: [{ par: [set, [{ t: 'no', l: K(g) }]] }, ...reset, { t: 'K', l: K(g) }] });
+    }
+  } else {
+    const K = (g) => 'K' + (g + 1);
+    line = (g) => [{ t: 'no', l: K(g) }];
+    for (let g = 0; g < n; g++) {
+      let set;
+      if (g === 0) { const w = sw[n - 1]; set = [{ t: 'no', l: sen(mv[w.via]) }]; if (w.start) set.unshift({ t: 'no', l: 'K0' }); for (let q = 2; q < n - 1; q++) set.push({ t: 'nc', l: K(q) }); }
+      else { const w = sw[g - 1]; set = [{ t: 'no', l: K(g - 1) }, { t: 'no', l: sen(mv[w.via]) }]; if (w.start) set.push({ t: 'no', l: 'K0' }); }
+      R.push({ t: K(g), items: [{ par: [set, [{ t: 'no', l: K(g) }]] }, { t: 'nc', l: K((g + 1) % n) }, { t: 'K', l: K(g) }] });
+    }
+  }
+  G.forEach((g, k) => g.forEach((i) => {
+    const c = cmd[i], it = [...line(k)];
+    if (c.via !== null) it.push({ t: 'no', l: sen(mv[c.via]) });
+    if (c.start) it.push({ t: 'no', l: 'K0' });
+    it.push({ t: 'Y', l: sol(P, mv[i]) });
+    R.push({ t: mvN(mv[i]), items: it });
+  }));
+  const r = casc ? n - 1 : n;
+  return { R, relays: r, note: casc ? `Relè di gruppo come la cascata: ${r} relè (K1…K${r}) per ${n} linee. L1 è attiva quando nessun relè è eccitato.` : `Un relè per ogni linea (K1…K${n}), collegati in catena: ognuno si autoritiene dalla linea +24 V e viene sganciato dal successivo.` };
+}
+const EH = 44, GP = 14, CWL = 80;
+const hh = (it) => (it.par ? Math.max(...it.par.map((b) => b.reduce((s, e) => s + hh(e), 0) + GP * (b.length - 1))) : EH);
+const ww = (it) => (it.par ? it.par.reduce((s, b) => s + Math.max(...b.map(ww)), 0) : 1);
+const CUR = (b) => (ST && b ? 'cur' : '');
+// is the contact closed? NO closes when its device is actuated, NC opens
+function closed(it) {
+  if (it.t === 'w') return true;
+  const nc = it.t === 'nc' || it.t === 'bnc';
+  if (!ST) return nc;
+  const act = it.l === 'START' || it.l === 'STOP' ? ST.btn[it.l] : it.l in ST.s ? ST.s[it.l] : !!ST.k[it.l];
+  return nc ? !act : act;
+}
+// draws one element; pin = its upper terminal is live. Returns whether the lower terminal is live.
+function elem(it, x, y, pin, out) {
+  if (it.t === 'w') { out.push(L(x, y, x, y + 44, CUR(pin))); return pin; }
+  const magnetic = /^[a-z][01]$/.test(it.l);
+  const lx = it.t[0] === 'b' || magnetic ? x - 30 : it.t === 'K' || it.t === 'Y' ? x - 25 : x - 13;
+  let s = T(lx, y + 27, it.l, it.t === 'Y' || it.t === 'K' ? 'b' : magnetic ? 's' : '', 'end');
+  if (it.t === 'K' || it.t === 'Y') {
+    s += L(x, y, x, y + 13, CUR(pin)) + `<rect x="${x - 20}" y="${y + 13}" width="40" height="18"${ST && pin ? ' class="cur curf"' : ''}/>` + L(x, y + 31, x, y + 44);
+    out.push(s + T(x + 4, y + 10, 'A1', 'pn') + T(x + 4, y + 42, 'A2', 'pn'));
+    return false;
+  }
+  const cl = closed(it), pout = pin && cl, no = it.t === 'no' || it.t === 'bno';
+  s += L(x, y, x, y + 12, CUR(pin)) + L(x, y + 32, x, y + 44, CUR(pout));
+  if (no) s += cl ? L(x, y + 32, x - 2, y + 12, CUR(pout)) : L(x, y + 32, x - 10, y + 13);
+  else s += (cl ? L(x, y + 32, x + 2, y + 11, CUR(pout)) : L(x, y + 32, x - 10, y + 13)) + L(x, y + 12, x + 10, y + 12, CUR(pin));
+  const push = ST && it.t[0] === 'b' && ST.btn[it.l] ? 6 : 0;
+  if (it.t[0] === 'b') s += `<line x1="${x - 6 + (no ? push : 0)}" y1="${y + 22}" x2="${x - 22 + push}" y2="${y + 22}" stroke-dasharray="3 2"/>` + L(x - 22 + push, y + 15, x - 22 + push, y + 29);
+  if (magnetic) s += `<line x1="${x - 6}" y1="${y + 22}" x2="${x - 16}" y2="${y + 22}" stroke-dasharray="3 2"/><path d="M${x - 16} ${y + 22} l-5 -5 l-5 5 l5 5 z"${ST && ST.s[it.l] ? ' class="hit"' : ''}/>`;
+  if (it.n) s += T(x + 13, y + 10, it.n + (no ? '3' : '1'), 'pn') + T(x + 5, y + 41, it.n + (no ? '4' : '2'), 'pn');
+  out.push(s);
+  return pout;
+}
+function drawIt(it, x, y, out, pin) {
+  if (!it.par) return { h: EH, p: elem(it, x, y, pin, out) };
+  const H = hh(it), segs = []; let bx = x, any = false;
+  it.par.forEach((b, k) => {
+    let yy = y, bp = pin;
+    if (k) out.push(L(x, y, bx, y, CUR(pin)));
+    out.push(L(bx, y, bx, yy, CUR(pin)));
+    b.forEach((e, i) => { const r = drawIt(e, bx, yy, out, bp); yy += r.h; bp = r.p; if (i < b.length - 1) { out.push(L(bx, yy, bx, yy + GP, CUR(bp))); yy += GP; } });
+    segs.push([bx, yy, k]); any = any || bp;
+    bx += Math.max(...b.map(ww)) * CWL;
+  });
+  segs.forEach(([sx, sy, k]) => { out.push(L(sx, sy, sx, y + H, CUR(any))); if (k) out.push(L(x, y + H, sx, y + H, CUR(any))); });
+  out.push(DOT(x, y), DOT(x, y + H));
+  return { h: H, p: any };
+}
+function ladder(R) {
+  const top = 40, hR = (r) => r.items.reduce((s, it) => s + hh(it) + GP, 0) + GP;
+  const bot = top + Math.max(...R.map(hR)) + 10;
+  const cnt = {}, num = (it) => { if (it.par) it.par.forEach((b) => b.forEach(num)); else if (it.l && it.t !== 'K' && it.t !== 'Y') it.n = (cnt[it.l] = (cnt[it.l] || 0) + 1); };
+  R.forEach((r) => r.items.forEach(num));
+  const out = []; let x = 120;
+  R.forEach((r, i) => {
+    let y = top + GP, p = true; out.push(L(x, top, x, y, CUR(1)), DOT(x, top), T(x, top - 10, String(i + 1), '', 'middle'));
+    r.items.forEach((it, j) => {
+      // coils (relays K and solenoids Y) all aligned just above the 0 V rail
+      if (j === r.items.length - 1 && (it.t === 'K' || it.t === 'Y')) { const cy = bot - EH - 8; out.push(L(x, y - GP, x, cy, CUR(p))); elem(it, x, cy, p, out); out.push(L(x, cy + EH, x, bot)); return; }
+      const d = drawIt(it, x, y, out, p); y += d.h; p = d.p; out.push(L(x, y, x, j < r.items.length - 1 ? y + GP : bot, CUR(p && j < r.items.length - 1))); y += GP; });
+    out.push(DOT(x, bot), T(x, bot + 20, r.t, 'b', 'middle'));
+    x += Math.max(...r.items.map(ww)) * CWL + 40;
+  });
+  const Wd = x + 10;
+  out.unshift(L(40, top, Wd - 30, top, CUR(1)), L(40, bot, Wd - 30, bot), T(36, top + 4, '+24 V', 'b', 'end'), T(36, bot + 4, '0 V', 'b', 'end'));
+  return `<svg class="sch" viewBox="-20 0 ${Wd + 20} ${bot + 34}" style="max-width:${Wd + 20}px">${out.join('')}</svg>`;
+}
+
+// ---------- texts
+function sigChart(P) {
+  const { mv, N, sig } = P, seg = (a, w, inner) => (a + w <= N ? [[a, w]] : [[a, N - a], [0, a + w - N]]).map(([s, l]) => inner(s, l)).join('');
+  let h = `<div class="sigs" style="--w:calc(100% / ${N})"><div class="sig"><span></span><div class="steps" style="grid-template-columns:repeat(${N},minmax(0,1fr))">${mv.map((m, i) => `<span>${i + 1}. ${esc(mvN(m))}</span>`).join('')}</div></div>`;
+  sig.forEach((g) => {
+    const bars = seg(g.i, Math.max(g.len, 0.25), (s, l) => `<i style="left:${(s / N) * 100}%;width:${(l / N) * 100}%"></i>`);
+    const red = g.blocks ? `<b style="left:${(g.opp / N) * 100}%;width:${100 / N}%" title="conflitto">${esc(mvN(mv[g.opp]))}</b>` : '';
+    h += `<div class="sig"><span>${esc(g.sig)} → ${esc(mvN(mv[g.i]))}</span><div class="track">${bars}${red}</div></div>`;
+  });
+  return h + '</div>';
+}
+function solution(P) {
+  const { mv, cyl, N, G, n, merged, cmd, sw, block, method, U, K } = P;
+  const sensors = cyl.flatMap((c) => [c.toLowerCase() + '0', c.toLowerCase() + '1']).join(', ');
+  let h = `<p><b>${esc(mv.map(mvN).join(' '))}</b>: ${cyl.length} cilindri a doppio effetto, ${N} movimenti, finecorsa ${esc(sensors)}. A riposo tutti i cilindri sono rientrati.</p>`;
+  h += '<h3>1. Segnali bloccanti</h3><p>Ogni movimento viene comandato dal finecorsa del movimento precedente. La barra verde mostra per quanti passi quel segnale resta attivo; in rosso il passo in cui è ancora presente mentre serve il comando opposto.</p>' + sigChart(P);
+  if (block.length) h += block.map((b) => `<div class="warnbox">Il segnale <code>${esc(b.sig)}</code> comanda <b>${esc(mvN(mv[b.i]))}</b>, ma è ancora attivo quando deve partire <b>${esc(mvN(mv[b.opp]))}</b>: la valvola riceve due comandi opposti.</div>`).join('') + '<p>Per eliminarli serve un metodo: cascata, passo passo o mappe di Karnaugh.</p>';
+  else {
+    h += `<div class="okbox">Nessun segnale bloccante: <b>non serve nessun metodo</b>. Ogni movimento è comandato direttamente dal finecorsa del movimento precedente, senza memorie.</div>`;
+    if (P.reps > 1) h += `<p>La sequenza scritta ripete ${P.reps} volte lo stesso ciclo, <b>${esc(mv.map(mvN).join(' '))}</b>: basta il circuito di un ciclo, che si ripete da solo finché la marcia è attiva.</p>`;
+    h += `<h3>2. Circuito diretto</h3><div class="scroll"><table><thead><tr><th>Movimento</th><th>Pilotaggio</th><th>Comandato da</th><th>Solenoide</th></tr></thead><tbody>${mv.map((m, i) => `<tr><td><b>${esc(mvN(m))}</b></td><td>${cyl.indexOf(m.c) + 1}V1 · ${m.d ? '14' : '12'}</td><td>finecorsa ${esc(sen(mv[cmd[i].via]))}${cmd[i].start ? ' e memoria di marcia M0' : ''}</td><td>${sol(P, m)}</td></tr>`).join('')}</tbody></table></div>`;
+    return h + startStop(P, 3);
+  }
+  if (method === 'karnaugh') {
+    h += `<h3>2. Metodo delle mappe di Karnaugh</h3><p>${K.k ? `Lo stesso stato dei finecorsa si ripete in passi diversi, quindi servono ${K.k} memori${K.k > 1 ? 'e' : 'a'} X (valvol${K.k > 1 ? 'e' : 'a'} 5/2 bistabil${K.k > 1 ? 'i' : 'e'}). ` : 'Ogni passo ha uno stato diverso dei finecorsa: bastano porte AND e OR, senza memorie. '}Da ogni mappa si ricava l'equazione del comando:</p>`;
+    h += `<div class="eqlist">${K.maps.map((mp) => `<div>${esc(mp.a.name)} = ${esc(pretty(eqTxt(K, mp)))}</div>`).join('')}</div><p>Le mappe complete sono nella sezione Mappe di Karnaugh.</p>`;
+    return h + startStop(P, 3);
+  }
+  h += `<h3>2. Divisione in gruppi</h3>`;
+  if (method === 'cascata') h += `<p>Si divide la sequenza in gruppi in cui ogni cilindro compare una sola volta${merged ? `: si ottengono ${U.length} gruppi e, siccome l'ultimo e il primo non hanno cilindri in comune, si uniscono` : ''}. Le linee sono ${n}, le memorie ${n - 1} valvol${n - 1 > 1 ? 'e' : 'a'} 5/2 in cascata.</p>`;
+  else if (method === 'min') h += `<p>Si divide la sequenza in gruppi in cui ogni cilindro compare una sola volta, senza unire l'ultimo gruppo al primo. Ogni linea ha una memoria 3/2: ${n} memorie.</p>`;
+  else h += `<p>Ogni movimento ha la sua linea e la sua memoria 3/2: ${n} linee e ${n} memorie.</p>`;
+  h += `<div class="groups">${G.map((g, k) => `<div><b>L${k + 1}</b>${esc(g.map((i) => mvN(mv[i])).join(' '))}</div>`).join('')}</div>`;
+  h += `<h3>3. Chi comanda ogni movimento</h3><div class="scroll"><table><thead><tr><th>Movimento</th><th>Pilotaggio</th><th>Comandato da</th><th>Solenoide</th></tr></thead><tbody>`;
+  mv.forEach((m, i) => { const c = cmd[i]; h += `<tr><td><b>${esc(mvN(m))}</b></td><td>${cyl.indexOf(m.c) + 1}V1 · ${m.d ? '14' : '12'}</td><td>${c.via === null ? `linea L${c.g + 1}, direttamente` : `linea L${c.g + 1} attraverso il finecorsa ${esc(sen(mv[c.via]))}`}${c.start ? ' e la memoria di marcia M0' : ''}</td><td>${sol(P, m)}</td></tr>`; });
+  h += `</tbody></table></div><h3>4. Cambio di linea</h3><div class="scroll"><table><thead><tr><th>Quando</th><th>Segnale</th><th>Effetto</th></tr></thead><tbody>`;
+  sw.forEach((w) => { h += `<tr><td>fine linea L${w.g + 1}</td><td><code>${esc(sen(mv[w.via]))}</code> alimentato da L${w.g + 1}${w.start ? ' e M0' : ''}</td><td>attiva L${w.to + 1}, disattiva L${w.g + 1}</td></tr>`; });
+  return h + '</tbody></table></div>' + startStop(P, 5) + `<p>A riposo è attiva la linea L${P.rest + 1}, quella dell'ultimo movimento.</p>`;
+}
+const startStop = (P, k) => `<h3>${k}. START e STOP</h3><p>START attiva la memoria di marcia M0, in serie al segnale che fa partire il ciclo: il ciclo si ripete finché M0 resta attiva. STOP la disattiva: il ciclo in corso arriva fino a ${esc(mvN(P.mv[P.N - 1]))} e la macchina si ferma con tutti i cilindri rientrati. Ciclo singolo esegue un solo ciclo.</p>`;
+const NOMET = '<div class="okbox">Questa sequenza non ha segnali bloccanti: non serve nessun metodo, quindi nemmeno le mappe di Karnaugh. Il circuito è diretto.</div>';
+function kahtml(P) {
+  if (P.method === 'diretto') return NOMET;
+  const K = P.K, nv = K.nv;
+  let h = K.conflict ? `<p>Lo stesso stato dei finecorsa si presenta in due passi che richiedono movimenti diversi: si aggiungono ${K.k} variabil${K.k > 1 ? 'i' : 'e'} di memoria (${esc(K.vars.slice(K.nc).join(', '))}), una codifica Gray dei gruppi della cascata.</p>` : `<p>Ogni passo ha uno stato diverso dei finecorsa: bastano le variabili dei cilindri, il circuito è combinatorio.</p>`;
+  if (K.dup) h += `<div class="warnbox">Attenzione: due stati coincidono anche con le memorie. Le mappe sono indicative.</div>`;
+  h += `<p class="note">Variabili: ${esc(K.vars.join(', '))}. Per i cilindri 1 = fuori (finecorsa x1), 0 = dentro (x0). Nelle mappe: 1 = comando attivo, 0 = non deve esserlo, – = indifferente.</p>`;
+  h += `<h3>Tabella degli stati</h3><div class="scroll"><table><thead><tr><th>Passo</th>${K.vars.map((v) => `<th>${esc(v)}</th>`).join('')}<th>Azione successiva</th></tr></thead><tbody>`;
+  K.ext.forEach((e, i) => { h += `<tr><td>${i + 1}</td>${e.s.map((b) => `<td>${b}</td>`).join('')}<td><b>${esc(K.acts[e.a].name)}</b>${i === 0 ? ' (con START)' : ''}</td></tr>`; });
+  h += `</tbody></table></div><h3>Mappe ed equazioni</h3><div class="kgrid">`;
+  const inner = Math.min(nv, 4), outer = nv - inner, rv = Math.floor(inner / 2), cv = inner - rv;
+  const gray = (q) => (q === 0 ? [0] : q === 1 ? [0, 1] : [0, 1, 3, 2]);
+  const rows = gray(rv), cols = gray(cv), vi = K.vars.slice(outer), rVar = vi.slice(0, rv).join(''), cVar = vi.slice(rv).join('');
+  const bin = (x, w) => (w ? x.toString(2).padStart(w, '0') : '');
+  K.maps.forEach((mp) => {
+    const cov = (t, m) => (m & ~t.m) === (t.v & ~t.m);
+    let tbls = '';
+    for (let o = 0; o < 1 << outer; o++) {
+      if (outer) tbls += `<div class="note">${K.vars.slice(0, outer).map((v, j) => `${v} = ${(o >> (outer - 1 - j)) & 1}`).join(', ')}</div>`;
+      tbls += `<table class="km"><tr><th>${esc(rVar)}\\${esc(cVar)}</th>${cols.map((c) => `<th>${bin(c, cv)}</th>`).join('')}</tr>`;
+      rows.forEach((r) => {
+        tbls += `<tr><th>${bin(r, rv)}</th>`;
+        cols.forEach((c) => {
+          const m = (o << inner) | (r << cv) | c, v = mp.val[m];
+          const dots = mp.terms.map((t, ti) => (cov(t, m) && v !== '0' ? `<i style="background:${COL[ti % COL.length]}"></i>` : '')).join('');
+          tbls += `<td class="${v === '1' ? 'one' : v === '-' ? 'dc' : ''}">${v === '-' ? '–' : v}<div class="dots">${dots}</div></td>`;
+        });
+        tbls += '</tr>';
+      });
+      tbls += '</table>';
+    }
+    const eq = mp.terms.length ? mp.terms.map((t, ti) => `<span style="background:${COL[ti % COL.length]}">${esc(termTxt(K, t)).replace(/~(X\d)/g, '<span class="ov">$1</span>')}</span>`).join(' + ') : '0';
+    h += `<div class="kcard"><h4>${esc(mp.a.name)}</h4>${tbls}<div class="eq">${esc(mp.a.name)} = ${eq}${mp.ai === K.first ? ' · marcia' : ''}</div></div>`;
+  });
+  return h + '</div>';
+}
+
+// ---------- simulation
+let P = null;
+const S = { pos: [], valve: [], g: 0, x: [], xT: [], marcia: false, single: false, cur: -1, step: 0, done: 0, swT: 0, speed: 1, block: false, startT: 0, stopT: 0 };
+function simReset() {
+  if (!P) return;
+  S.pos = P.cyl.map(() => 0); S.valve = P.cyl.map(() => 0); S.g = P.rest; S.marcia = false; S.single = false; S.cur = -1; S.step = 0; S.done = 0; S.swT = 0; S.block = false;
+  S.x = P.K.ext[0].s.slice(P.K.nc); S.xT = S.x.map(() => 0);
+}
+const atEnd = (ci, b) => (b ? S.pos[ci] >= 0.999 : S.pos[ci] <= 0.001);
+function sens(name) { return atEnd(P.cyl.indexOf(name[0].toUpperCase()), name[1] === '1' ? 1 : 0); }
+function move(dt, plus, minus) {
+  const { mv, cyl, N } = P;
+  S.block = false;
+  cyl.forEach((c, ci) => {
+    if (plus[ci] && minus[ci]) { S.block = true; return; }
+    const want = plus[ci] ? 1 : minus[ci] ? 0 : S.valve[ci];
+    if (want !== S.valve[ci]) { S.valve[ci] = want; if (mv[S.step].c === c && mv[S.step].d === want) { S.cur = S.step; S.step = (S.step + 1) % N; } }
+    const p = S.pos[ci], st = (dt * S.speed) / 0.9, np = S.valve[ci] ? Math.min(1, p + st) : Math.max(0, p - st);
+    if (np !== p && (np === 0 || np === 1)) S.done++;
+    S.pos[ci] = np;
+  });
+}
+function tick(dt) {
+  if (P.method === 'karnaugh') return tickK(dt);
+  const { mv, cyl, cmd, sw } = P, plus = cyl.map(() => false), minus = cyl.map(() => false);
+  mv.forEach((m, i) => {
+    const c = cmd[i];
+    if (c.g === S.g && (c.via === null || sens(sen(mv[c.via]))) && (!c.start || S.marcia)) {
+      (m.d ? plus : minus)[cyl.indexOf(m.c)] = true;
+      if (c.start && S.single) { S.marcia = false; S.single = false; }
+    }
+  });
+  move(dt, plus, minus);
+  const w = sw[S.g];
+  if (w && w.via !== null && sens(sen(mv[w.via])) && (!w.start || S.marcia)) {
+    S.swT += dt * S.speed;
+    if (S.swT > 0.15) { S.g = w.to; S.swT = 0; if (w.start && S.single) { S.marcia = false; S.single = false; } }
+  } else S.swT = 0;
+}
+function mapOn(mp) {
+  const K = P.K, nc = K.nc;
+  return mp.terms.some((t) => lits(K, t).every((x) => (x.v < nc ? atEnd(x.v, x.b) : S.x[x.v - nc] === x.b))) && (mp.ai !== K.first || S.marcia);
+}
+// discrete state shown by the animated schematics
+function mkState() {
+  const { cyl, mv, cmd, sw, method, K } = P;
+  const st = { v: S.valve.slice(), g: S.g, m: S.marcia, x: S.x.slice(), s: {}, cmd: [], sw: [], eq: [], k: { K0: S.marcia }, btn: { START: S.startT > 0, STOP: S.stopT > 0 } };
+  cyl.forEach((c, ci) => { st.s[c.toLowerCase() + '0'] = atEnd(ci, 0); st.s[c.toLowerCase() + '1'] = atEnd(ci, 1); });
+  if (method === 'karnaugh') { st.eq = K.maps.map(mapOn); S.x.forEach((v, b) => (st.k['X' + (b + 1)] = !!v)); }
+  else {
+    st.cmd = mv.map((m, i) => { const c = cmd[i]; return c.g === S.g && (c.via === null || st.s[sen(mv[c.via])]) && (!c.start || S.marcia); });
+    st.sw = sw.map((w) => w.g === S.g && w.via !== null && st.s[sen(mv[w.via])] && (!w.start || S.marcia));
+    if (grouped(P)) { const casc = method === 'cascata' || P.n < 3; for (let j = 1; j <= P.n; j++) st.k['K' + j] = casc ? j === S.g : j - 1 === S.g; }
+  }
+  return st;
+}
+let animKey = '';
+function animate() {
+  const st = mkState(), key = JSON.stringify(st);
+  if (key !== animKey) { animKey = key; ST = st; $('pn').innerHTML = pneu(P); $('el').innerHTML = ladder(P.R); }
+  P.cyl.forEach((c, i) => {
+    const e = $('sp' + i); if (!e) return;
+    const x = PX0 + 110 + i * PCW, pp = pistonX(x, S.pos[i]);
+    e.setAttribute('x', pp); $('sr' + i).setAttribute('x1', pp + 5); $('sr' + i).setAttribute('x2', pp + 136);
+    $('sc' + i).setAttribute('width', pp - x + 60); $('sk' + i).setAttribute('x', pp + 5); $('sk' + i).setAttribute('width', x + 55 - pp);
+  });
+}
+function tickK(dt) {  const K = P.K, nc = K.nc;
+  const st = K.maps.map(mapOn);
+  if (S.single && st[K.first]) { S.marcia = false; S.single = false; }
+  move(dt, P.cyl.map((_, ci) => st[2 * ci]), P.cyl.map((_, ci) => st[2 * ci + 1]));
+  for (let b = 0; b < K.k; b++) {
+    const set = st[2 * nc + 2 * b], res = st[2 * nc + 2 * b + 1], want = set && !res ? 1 : res && !set ? 0 : S.x[b];
+    if (want !== S.x[b]) { S.xT[b] += dt * S.speed; if (S.xT[b] > 0.15) { S.x[b] = want; S.xT[b] = 0; } } else S.xT[b] = 0;
+  }
+}
+const LANE = 132, X0C = 70;
+function simStatic() {
+  const sv = $('sim'); const H = P.cyl.length * LANE + 8;
+  sv.setAttribute('viewBox', `0 0 1000 ${H}`);
+  const defs = `<defs>
+<linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9efe5" stop-opacity=".42"/><stop offset=".5" stop-color="#d9efe5" stop-opacity=".1"/><stop offset="1" stop-color="#d9efe5" stop-opacity=".32"/></linearGradient>
+<linearGradient id="gCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f949a"/><stop offset="1" stop-color="#2a363a"/></linearGradient>
+<linearGradient id="gRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fafb"/><stop offset=".55" stop-color="#8a979b"/><stop offset="1" stop-color="#dfe6e8"/></linearGradient>
+<linearGradient id="gPis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55666c"/><stop offset="1" stop-color="#1c2629"/></linearGradient>
+</defs>`;
+  sv.innerHTML = defs + P.cyl.map((c, i) => {
+    const y = 10 + i * LANE, lc = c.toLowerCase();
+    return `<text x="52" y="${y + 86}" class="big" text-anchor="middle">${c}</text><text class="dir" id="d${i}" x="52" y="${y + 116}" text-anchor="middle"></text>` +
+      `<ellipse cx="560" cy="${y + 122}" rx="430" ry="5" fill="#000" opacity=".25"/>` +
+      `<rect class="air" id="ac${i}" x="132" y="${y + 46}" width="0" height="56"/><rect class="air" id="ar${i}" x="150" y="${y + 46}" width="0" height="56"/>` +
+      `<rect id="pis${i}" x="134" y="${y + 47}" width="16" height="54" rx="2" fill="url(#gPis)"/>` +
+      `<rect id="rod${i}" x="150" y="${y + 67}" width="510" height="14" rx="3" fill="url(#gRod)"/>` +
+      `<rect x="132" y="${y + 44}" width="476" height="60" rx="3" fill="url(#gGlass)" stroke="#6f8a80" stroke-width="1.5"/>` +
+      `<rect x="108" y="${y + 38}" width="26" height="72" rx="5" fill="url(#gCap)"/><rect x="606" y="${y + 38}" width="26" height="72" rx="5" fill="url(#gCap)"/>` +
+      `<rect x="114" y="${y + 110}" width="14" height="10" fill="#2a363a"/><rect x="612" y="${y + 110}" width="14" height="10" fill="#2a363a"/>` +
+      `<rect id="end${i}" x="660" y="${y + 59}" width="18" height="30" rx="4" fill="url(#gCap)"/>` +
+      [[0, 150], [1, 440]].map(([k, x]) => `<circle class="halo" id="h${i}${k}" cx="${x + 16}" cy="${y + 30}" r="15"/><rect x="${x}" y="${y + 36}" width="32" height="10" rx="2" fill="#1c2629"/><circle class="led" id="l${i}${k}" cx="${x + 16}" cy="${y + 30}" r="6"/><text class="lbl" x="${x + 16}" y="${y + 14}" text-anchor="middle">${lc}${k}</text>`).join('');
+  }).join('');
+}
+function cpStatic() {
+  const { mv, cyl, N, gOf } = P, cv = $('cp'), x0 = X0C, W = 1000 - x0 - 20, dx = W / N, top = 44, rh = 64;
+  const H = top + cyl.length * rh + 14;
+  cv.setAttribute('viewBox', `0 0 1000 ${H}`);
+  let s = `<rect class="cur" id="cur" x="${x0}" y="${top - 6}" width="0" height="${cyl.length * rh}"/>`;
+  for (let i = 0; i < N; i++) s += `<rect class="gb" x="${x0 + i * dx + 2}" y="4" width="${dx - 4}" height="28" rx="6"/><text class="gl" x="${x0 + (i + 0.5) * dx}" y="23" text-anchor="middle">${grouped(P) ? `L${gOf[i] + 1} · ` : ''}${mvN(mv[i])}</text>`;
+  for (let i = 0; i <= N; i++) s += L(x0 + i * dx, top - 6, x0 + i * dx, top + cyl.length * rh - 10, 'grid') + `<text x="${x0 + i * dx}" y="${H - 1}" text-anchor="middle" style="font-size:13px;fill:#9cc2ad">${i === N ? 1 : i + 1}</text>`;
+  cyl.forEach((c, ci) => {
+    const y1 = top + ci * rh + 4, y0 = y1 + rh - 26; let p = 0; const pts = [[x0, y0]];
+    mv.forEach((m, i) => { if (m.c === c) { pts.push([x0 + i * dx, p ? y1 : y0]); p = m.d; pts.push([x0 + (i + 1) * dx, p ? y1 : y0]); } });
+    pts.push([x0 + W, y0]);
+    s += `<text x="${x0 - 40}" y="${y0 - 8}" style="font:600 20px 'Space Grotesk',sans-serif;fill:#19e08a">${c}</text>` + L(x0, y0, x0 + W, y0, 'grid') + L(x0, y1, x0 + W, y1, 'grid') + PL(pts, 'tr');
+  });
+  cv.innerHTML = s;
+}
+function render() {
+  if (!P) return;
+  const { cyl, mv, N } = P;
+  cyl.forEach((c, i) => {
+    const px = 134 + S.pos[i] * 320;
+    $('pis' + i).setAttribute('x', px); $('rod' + i).setAttribute('x', px + 16); $('end' + i).setAttribute('x', px + 526);
+    $('ac' + i).setAttribute('width', Math.max(0, px - 132)); $('ar' + i).setAttribute('x', px + 16); $('ar' + i).setAttribute('width', Math.max(0, 608 - px - 16));
+    $('ac' + i).classList.toggle('on', S.valve[i] === 1); $('ar' + i).classList.toggle('on', S.valve[i] === 0);
+    const on0 = S.pos[i] <= 0.001, on1 = S.pos[i] >= 0.999;
+    $(`l${i}0`).classList.toggle('on', on0); $(`h${i}0`).classList.toggle('on', on0); $(`l${i}1`).classList.toggle('on', on1); $(`h${i}1`).classList.toggle('on', on1);
+    $('d' + i).textContent = !on0 && !on1 ? (S.valve[i] ? c + '+' : c + '−') : '';
+  });
+  const cur = $('cur'), x0 = X0C, dx = (1000 - x0 - 20) / N;
+  if (S.cur >= 0) { const m = mv[S.cur], ci = cyl.indexOf(m.c), f = m.d ? S.pos[ci] : 1 - S.pos[ci]; cur.setAttribute('x', x0 + S.cur * dx); cur.setAttribute('width', Math.max(2, dx * f)); }
+  else { cur.setAttribute('x', x0); cur.setAttribute('width', 0); }
+  animate();
+  const head = P.method === 'karnaugh' ? (P.K.k ? `<span>Memorie</span>${S.x.map((v, b) => `<span class="ln${v ? ' on' : ''}">X${b + 1} = ${v}</span>`).join('')}` : '<span>Circuito combinatorio</span>') : P.method === 'diretto' ? '<span>Circuito diretto, senza memorie</span>' : `<span>Linea attiva</span>${P.G.map((_, k) => `<span class="ln${k === S.g ? ' on' : ''}">L${k + 1}</span>`).join('')}`;
+  const st = `${head}<span class="pill${S.marcia ? ' on' : ''}">Marcia ${S.marcia ? 'attiva' : 'spenta'}</span><span>Cicli: ${Math.floor(S.done / N)}</span>${S.block ? '<span style="color:var(--warn);font-weight:600">Comandi opposti!</span>' : ''}`;
+  if ($('status').dataset.k !== st) { $('status').innerHTML = st; $('status').dataset.k = st; }
+}
+let last = 0;
+function loop(t) {
+  const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+  S.startT = Math.max(0, S.startT - dt); S.stopT = Math.max(0, S.stopT - dt);
+  if (P) { tick(dt); render(); }
+  requestAnimationFrame(loop);
+}
+
+// ---------- correttore
+let CG = null;
+function showTab(t) { ['b', 'g', 'k'].forEach((x) => { $('ct-' + x).setAttribute('aria-selected', String(x === t)); $('cp-' + x).hidden = x !== t; }); }
+const sensorsOf = (P) => P.cyl.flatMap((c) => [c.toLowerCase() + '0', c.toLowerCase() + '1']);
+const resList = (items) => {
+  const cnt = items.filter((x) => !x.info), ok = cnt.filter((x) => x.ok).length;
+  return `<div class="score">${ok}/${cnt.length}<small>controlli superati</small></div><ul class="res">${items.map((x) => `<li class="${x.info ? 'info' : x.ok ? '' : 'ko'}">${esc(x.t)}</li>`).join('')}</ul>`;
+};
+function cBlockForm() {
+  const { mv, sig } = P;
+  $('cp-b').innerHTML = `<p>Comandando ogni movimento con il finecorsa del movimento precedente, quali segnali sono bloccanti? Spunta quelli che restano attivi quando serve il comando opposto.</p>` +
+    sig.map((g) => `<label class="chk"><input type="checkbox" id="cb-${g.i}"><span>Il segnale <b>${esc(g.sig)}</b> che comanda <b>${esc(mvN(mv[g.i]))}</b> è bloccante</span></label>`).join('') +
+    `<div><button type="button" class="go" id="cbgo">Verifica</button></div><div id="cbres"></div>`;
+  $('cbgo').addEventListener('click', () => {
+    const items = sig.map((g) => {
+      const said = $('cb-' + g.i).checked, ok = said === g.blocks, a = mvN(mv[g.i]), o = mvN(mv[g.opp]);
+      return { ok, t: ok ? `${g.sig} → ${a}: ${g.blocks ? 'bloccante' : 'non bloccante'}, giusto.` : g.blocks ? `${g.sig} → ${a} è bloccante: ${g.sig} resta attivo fino al passo ${g.opp + 1}, quando deve partire ${o}.` : `${g.sig} → ${a} non è bloccante: ${g.sig} si disattiva al passo ${g.k + 1}, prima che serva ${o}.` };
+    });
+    items.push({ info: true, t: P.block.length ? `Ci sono ${P.block.length} segnali bloccanti: serve un metodo (cascata, passo passo o Karnaugh).` : 'Nessun segnale bloccante: non serve nessun metodo, il circuito è diretto.' });
+    $('cbres').innerHTML = resList(items);
+  });
+}
+function cGroupForm() {
+  if (P.method === 'diretto') { $('cp-g').innerHTML = `<div class="okbox">Questa sequenza non ha segnali bloccanti: non servono gruppi né memorie. Esercitati sui segnali bloccanti, oppure scegli un'altra sequenza.</div>`; return; }
+  $('cp-g').innerHTML = `<label class="t" for="cgroups">La tua divisione in gruppi (separa i gruppi con /)</label><input type="text" id="cgroups" placeholder="es. A+ B+ / B- A-" autocomplete="off" spellcheck="false"><div><button type="button" id="cmk">Compila la tabella</button></div><p class="err" id="cgerr"></p><div id="ctab"></div><div id="cgres"></div>`;
+  $('cmk').addEventListener('click', cTable);
+}
+function cTable() {
+  const { mv, N } = P;
+  $('cgerr').textContent = ''; $('cgres').innerHTML = '';
+  try {
+    const parts = $('cgroups').value.split(/[\/|]/).map((s) => s.trim()).filter(Boolean);
+    if (!parts.length) throw 'Scrivi i gruppi separati da /, per esempio A+ B+ / B- A-';
+    const gs = parts.map((p) => { const t = p.toUpperCase().replace(/[−–]/g, '-'); if (t.replace(/[A-Z]\s*[+-]/g, '').trim()) throw `Non capisco "${p}".`; return (t.match(/[A-Z]\s*[+-]/g) || []).map((s) => s[0] + (s.slice(-1) === '+' ? '+' : '−')); });
+    const flat = gs.flat(), seq = mv.map(mvN);
+    if (flat.length !== N) throw `I gruppi devono contenere tutti i ${N} movimenti, ognuno una volta.`;
+    let r = -1; for (let o = 0; o < N && r < 0; o++) if (flat.every((x, t) => x === seq[(o + t) % N])) r = o;
+    if (r < 0) throw 'I movimenti nei gruppi devono seguire l’ordine della sequenza.';
+    let t = 0; CG = gs.map((g) => g.map(() => (r + t++) % N));
+  } catch (e) { $('cgerr').textContent = String(e); $('ctab').innerHTML = ''; return; }
+  const sn = sensorsOf(P), n = CG.length;
+  let h = `<div class="scroll"><table><thead><tr><th>Linea</th><th>Movimento</th><th>Comandato da</th></tr></thead><tbody>`;
+  CG.forEach((g, k) => g.forEach((i) => { h += `<tr><td>L${k + 1}</td><td><b>${esc(mvN(mv[i]))}</b></td><td><select id="cs-${i}" aria-label="Comando di ${esc(mvN(mv[i]))}"><option value="">scegli…</option><option value="dir">direttamente dalla linea L${k + 1}</option>${sn.map((s) => `<option value="${s}">linea L${k + 1} attraverso il finecorsa ${s}</option>`).join('')}</select></td></tr>`; }));
+  h += `</tbody></table></div><h3>Cambio di linea</h3>` + CG.map((g, k) => `<div class="row"><b>L${k + 1} → L${(k + 1) % n + 1}</b><select id="cw-${k}" aria-label="Segnale di cambio linea ${k + 1}"><option value="">scegli il segnale…</option>${sn.map((s) => `<option value="${s}">finecorsa ${s}</option>`).join('')}</select></div>`).join('');
+  $('ctab').innerHTML = h + `<div><button type="button" class="go" id="cgo">Verifica</button></div>`;
+  $('cgo').addEventListener('click', cVerify);
+}
+function runCheck(Q) {
+  const pos = Q.cyl.map(() => 0), valve = Q.cyl.map(() => 0), log = []; let g = Q.rest, swT = 0, opp = null;
+  const at = (n) => { const i = Q.cyl.indexOf(n[0].toUpperCase()); return i >= 0 && (n[1] === '1' ? pos[i] >= 0.999 : pos[i] <= 0.001); };
+  for (let t = 0; t < 4000 && log.length < Q.mv.length * 3; t++) {
+    const plus = Q.cyl.map(() => false), minus = Q.cyl.map(() => false);
+    Q.mv.forEach((m, i) => { const c = Q.cmd[i]; if (c.g === g && (c.via === null || at(c.via))) (m.d ? plus : minus)[Q.cyl.indexOf(m.c)] = true; });
+    Q.cyl.forEach((c, ci) => {
+      if (plus[ci] && minus[ci]) { if (!opp) opp = { c, after: log.length }; }
+      else if (plus[ci]) valve[ci] = 1; else if (minus[ci]) valve[ci] = 0;
+      const p = pos[ci], np = valve[ci] ? Math.min(1, p + 0.025) : Math.max(0, p - 0.025);
+      if (np !== p && (np === 0 || np === 1)) log.push(c + (np ? '+' : '−'));
+      pos[ci] = np;
+    });
+    const w = Q.sw[g];
+    if (w && w.via && at(w.via)) { if (++swT > 6) { g = w.to; swT = 0; } } else swT = 0;
+  }
+  return { log, opp };
+}
+function cVerify() {
+  const { mv, cyl, N } = P, G = CG, n = G.length, items = [];
+  G.forEach((g, k) => {
+    const cs = g.map((i) => mv[i].c), dup = cs.find((c, x) => cs.indexOf(c) !== x);
+    items.push(dup ? { ok: false, t: `Linea L${k + 1}: il cilindro ${dup} compare due volte. Nella stessa linea un cilindro può muoversi una sola volta, altrimenti il suo finecorsa diventa un segnale bloccante.` } : { ok: true, t: `Linea L${k + 1} (${g.map((i) => mvN(mv[i])).join(' ')}): nessun cilindro ripetuto.` });
+  });
+  const ref = mergeLast(mv, split(mv)).G.length;
+  if (n > ref) items.push({ info: true, t: `I gruppi possono funzionare, ma non sono il minimo: con la cascata bastano ${ref} linee.` });
+  const cmd = [];
+  G.forEach((g, k) => g.forEach((i, j) => {
+    const v = $('cs-' + i).value, exp = j ? sen(mv[g[j - 1]]) : 'dir', name = mvN(mv[i]);
+    cmd[i] = { g: k, via: v === 'dir' ? null : v || '??' };
+    if (v === exp) items.push({ ok: true, t: `${name}: ${j ? `comandato da ${exp}` : 'comandato direttamente dalla linea'}, giusto.` });
+    else if (!v) items.push({ ok: false, t: `${name}: scegli da cosa è comandato.` });
+    else if (v === 'dir') items.push({ ok: false, t: `${name} deve aspettare la fine di ${mvN(mv[g[j - 1]])}: va comandato dalla linea L${k + 1} attraverso il finecorsa ${exp}.` });
+    else if (!j) items.push({ ok: false, t: `${name} è il primo movimento della linea L${k + 1}: va comandato direttamente dalla linea, non da ${v}.` });
+    else items.push({ ok: false, t: `${name}: ${v} non segnala la fine di ${mvN(mv[g[j - 1]])}. Serve ${exp}.` });
+  }));
+  const sw = G.map((g, k) => {
+    const v = $('cw-' + k).value, exp = sen(mv[g[g.length - 1]]), to = ((k + 1) % n) + 1;
+    items.push(v === exp ? { ok: true, t: `Cambio da L${k + 1} a L${to}: ${exp}, giusto.` } : { ok: false, t: v ? `Cambio da L${k + 1} a L${to}: ${v} non va bene, serve ${exp} (fine di ${mvN(mv[g[g.length - 1]])}).` : `Cambio da L${k + 1} a L${to}: scegli il segnale.` });
+    return { g: k, via: v || null, to: (k + 1) % n };
+  });
+  const r = runCheck({ mv, cyl, cmd, sw, rest: G.findIndex((g) => g.includes(N - 1)) }), exp = mv.map(mvN);
+  let bad = -1; for (let t = 0; t < r.log.length; t++) if (r.log[t] !== exp[t % N]) { bad = t; break; }
+  let txt, ok = false;
+  if (bad >= 0) txt = `Simulazione del tuo circuito: ${bad ? `dopo ${r.log.slice(Math.max(0, bad - 3), bad).join(' ')} ` : ''}avviene ${r.log[bad]} invece di ${exp[bad % N]}.`;
+  else if (r.log.length < N * 2) txt = `Simulazione del tuo circuito: il ciclo si ferma ${r.log.length ? `dopo ${r.log[r.log.length - 1]}` : 'subito'}, ${exp[r.log.length % N]} non parte.`;
+  else { ok = true; txt = `Simulazione del tuo circuito: ${Math.floor(r.log.length / N)} cicli completi senza errori.`; }
+  if (r.opp) { ok = false; txt += ` Il cilindro ${r.opp.c} riceve comandi opposti: c'è un segnale bloccante.`; }
+  items.push({ ok, t: txt });
+  $('cgres').innerHTML = resList(items);
+}
+function parseEq(s, K) {
+  s = s.replace(/marcia|m0|k0/gi, '').replace(/\s+/g, '');
+  if (!s) throw 'scrivi l’equazione';
+  return s.split('+').filter(Boolean).map((term) => {
+    const l = []; let i = 0, cst = null;
+    while (i < term.length) {
+      let ch = term[i];
+      if ('·*.∙&'.includes(ch)) { i++; continue; }
+      let neg = false;
+      if ('!/¬~'.includes(ch)) { neg = true; ch = term[++i]; }
+      if (ch === 'X' || ch === 'x') {
+        i++; if (term[i] === '\u0304') { neg = !neg; i++; }
+        let d = ''; while (/\d/.test(term[i] || '')) d += term[i++];
+        if (term[i] === '\u0304' || term[i] === "'" || term[i] === '’') { neg = !neg; i++; }
+        const v = K.vars.indexOf('X' + d); if (v < 0) throw `la memoria X${d} non esiste`;
+        l.push({ v, b: neg ? 0 : 1 }); continue;
+      }
+      if (/[a-w]/.test(ch || '') && /[01]/.test(term[i + 1] || '')) {
+        const v = K.vars.indexOf(ch); if (v < 0 || v >= K.nc) throw `il finecorsa ${ch}${term[i + 1]} non esiste`;
+        let b = +term[i + 1]; i += 2; if (neg) b = 1 - b; l.push({ v, b }); continue;
+      }
+      if (ch === '1' || ch === '0') { cst = +ch; i++; continue; }
+      throw `carattere non valido "${ch ?? ''}"`;
+    }
+    return { l, cst };
+  });
+}
+function cKForm() {
+  if (P.method === 'diretto') { $('cp-k').innerHTML = NOMET; return; }
+  const K = P.K;
+  $('cp-k').innerHTML = `<p>Scrivi l'equazione di ogni comando. Finecorsa: ${esc(sensorsOf(P).join(', '))}${K.k ? `; memorie: ${esc(K.vars.slice(K.nc).join(', '))}, negate con /X1 oppure X1'` : ''}. Usa · o * per AND e + per OR. La marcia non va scritta.</p>` +
+    K.maps.map((mp) => `<div class="row"><b>${esc(mp.a.name)} =</b><input type="text" id="ke-${mp.ai}" autocomplete="off" spellcheck="false" placeholder="es. ${esc(K.nc > 1 ? K.vars[1] + '0' : K.vars[0] + '1')}"></div>`).join('') +
+    `<div><button type="button" class="go" id="ckgo">Verifica</button></div><div id="ckres"></div><details><summary>Mostra la soluzione</summary><div class="eqlist">${K.maps.map((mp) => `<div>${esc(mp.a.name)} = ${esc(pretty(eqTxt(K, mp)))}</div>`).join('')}</div></details>`;
+  $('ckgo').addEventListener('click', cKVerify);
+}
+function cKVerify() {
+  const K = P.K, items = [];
+  const stepOf = (m) => K.ext.findIndex((e) => e.s.reduce((x, b) => x * 2 + b, 0) === m);
+  const desc = (m) => K.vars.map((v, j) => `${v}=${(m >> (K.nv - 1 - j)) & 1}`).join(', ');
+  K.maps.forEach((mp) => {
+    const txt = $('ke-' + mp.ai).value, name = mp.a.name;
+    let terms;
+    try { terms = parseEq(txt, K); } catch (e) { items.push({ ok: false, t: `${name}: ${e}.` }); return; }
+    const ev = (m) => terms.some((t) => t.cst !== 0 && t.l.every((x) => ((m >> (K.nv - 1 - x.v)) & 1) === x.b));
+    const errs = [];
+    mp.val.forEach((v, m) => { if (v === '-') return; const got = ev(m) ? '1' : '0'; if (got !== v) errs.push({ m, v }); });
+    if (!errs.length) {
+      const lc = terms.reduce((s, t) => s + t.l.length, 0), rc = mp.terms.reduce((s, t) => s + lits(K, t).length, 0);
+      items.push({ ok: true, t: `${name}: corretta${lc > rc ? `, ma si può semplificare (la forma minima ha ${rc} letterali, la tua ${lc})` : ''}.` });
+    } else {
+      const e = errs[0], st = stepOf(e.m), nxt = st >= 0 ? K.acts[K.ext[st].a].name : '';
+      items.push({ ok: false, t: `${name}: nel passo ${st + 1} (${desc(e.m)}) l'equazione dà ${e.v === '1' ? '0' : '1'}, ma ${name} ${e.v === '1' ? 'deve essere attivo' : `non deve essere attivo (serve ${nxt})`}.${errs.length > 1 ? ` Altri ${errs.length - 1} stati sbagliati.` : ''}` });
+    }
+  });
+  $('ckres').innerHTML = resList(items);
+}
+
+// ---------- build
+let lastM = 'cascata';
+function build() {
+  const sel = document.querySelector('input[name=method]:checked').value;
+  if (sel !== 'diretto') lastM = sel;
+  const method = lastM;
+  let np;
+  try { np = plan($('seq').value, method); $('err').textContent = ''; }
+  catch (e) { $('err').textContent = typeof e === 'string' ? e : 'Errore: ' + e.message; return; }
+  P = np;
+  const forced = P.method === 'diretto';
+  // la voce "Nessun segnale bloccante" si seleziona da sola ed esclude tutte le tecniche; altrimenti torna il metodo scelto prima
+  document.querySelectorAll('input[name=method]').forEach((x) => { x.disabled = (x.value === 'diretto') !== forced; x.checked = x.value === (forced ? 'diretto' : lastM); });
+  const r = rungs(P), mem = P.method === 'diretto' ? 0 : P.method === 'karnaugh' ? P.K.k : P.method === 'cascata' ? P.n - 1 : P.n;
+  $('stat').innerHTML = [['Bloccanti', P.block.length], ['Memorie', mem], ['Finecorsa', P.cyl.length * 2], ['Relè', r.relays + 1]].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('');
+  $('sol').innerHTML = solution(P);
+  ST = null; animKey = ''; P.R = r.R;
+  $('pn').innerHTML = pneu(P);
+  $('elnote').innerHTML = `<p>${esc(r.note)} K0 è il relè di marcia. Morsetti secondo EN 60947 / IEC 60617: contatti NA x3-x4 e NC x1-x2 (la prima cifra numera i contatti dello stesso dispositivo), bobine A1-A2.</p>`;
+  $('el').innerHTML = ladder(r.R);
+  $('ka').innerHTML = kahtml(P);
+  cBlockForm(); cGroupForm(); cKForm();
+  simReset(); simStatic(); cpStatic(); render();
+}
+
+$('pre').innerHTML = PRESETS.map((p) => `<button type="button" class="pre" data-p="${esc(p)}">${esc(p.replace(/-/g, '−'))}</button>`).join('');
+$('pre').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('seq').value = b.dataset.p; build(); } });
+$('f').addEventListener('submit', (e) => e.preventDefault());
+$('seq').addEventListener('input', build);
+document.querySelectorAll('input[name=method]').forEach((r) => r.addEventListener('change', build));
+['b', 'g', 'k'].forEach((x) => $('ct-' + x).addEventListener('click', () => showTab(x)));
+$('bStart').addEventListener('click', () => { S.marcia = true; S.single = false; S.startT = 0.4; });
+$('bStop').addEventListener('click', () => { S.marcia = false; S.single = false; S.stopT = 0.4; });
+$('bOne').addEventListener('click', () => { S.marcia = true; S.single = true; S.startT = 0.4; });
+$('bReset').addEventListener('click', () => { simReset(); render(); });
+$('speed').addEventListener('input', () => (S.speed = +$('speed').value));
+build();
+S.marcia = true;
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
