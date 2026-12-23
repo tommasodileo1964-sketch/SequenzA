@@ -179,6 +179,12 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 .rel{display:inline-block;padding:4px 12px;border:1.5px solid var(--g);border-radius:999px;color:var(--g);font:600 16px/1.3 Inter,sans-serif;white-space:nowrap}
 .prova a{color:#1d1a05;font-weight:700;text-decoration:underline}
 /* gioco Pressione Massima */
+.invito{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin:0 0 clamp(14px,1.6vw,22px);padding:14px 16px;border-radius:10px;background:#0d3a57;color:#f3f8fc}
+.invito p{flex:1 1 320px;max-width:none;margin:0;font-size:17px;color:#d6e6f1}
+.invito b{display:block;font:600 clamp(20px,1.8vw,26px)/1.2 "Space Grotesk",Inter,sans-serif;color:#fff;margin-bottom:4px}
+.invito a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;background:#5cc8ff;color:#06263b;font-weight:600;font-size:18px;text-decoration:none}
+.invito a:hover{background:#8fdcff}.invito a:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+@media(max-width:600px){.invito a{width:100%}}
 .gioco{background:#0a2840;color:#f3f8fc}
 .gioco .gr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
 @media(max-width:980px){.gioco .gr{grid-template-columns:minmax(0,1fr)}}
@@ -236,6 +242,7 @@ footer a.yt svg{width:20px;height:14px}
 <div class="claim"><p class="lead">Scrivi la sequenza. <b>Guarda i cilindri muoversi.</b></p><p>Segnali bloccanti, cascata, passo passo, mappe di Karnaugh, schemi ISO animati e un correttore per gli esercizi. Gratis, nel browser, anche da telefono.</p></div>
 </header>
 <p class="prova"><b>Desideri altre funzioni?</b>Questa è una versione di prova. <a href="https://www.youtube.com/post/UgkxVTLwklELNwPcZGis6wHuYFt5Xq54U21Y" target="_blank" rel="noopener">Scrivi nei commenti su YouTube quali vorresti</a></p>
+<div class="invito"><p id="ginv"><b>Pressione Massima, il gioco a squadre</b>Ripassa la pneumatica con la classe: 60 domande, cinque circuiti da completare e una sfida finale. Gratis, anche da scaricare.</p><a href="#gioco" aria-describedby="ginv">Vai al gioco</a></div>
 <div class="grid">
 <form class="card" id="f">
 <label class="t" for="seq">Sequenza</label>
