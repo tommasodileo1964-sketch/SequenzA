@@ -178,6 +178,25 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 .brand{flex-wrap:wrap}
 .rel{display:inline-block;padding:4px 12px;border:1.5px solid var(--g);border-radius:999px;color:var(--g);font:600 16px/1.3 Inter,sans-serif;white-space:nowrap}
 .prova a{color:#1d1a05;font-weight:700;text-decoration:underline}
+/* gioco Pressione Massima */
+.gioco{background:#0a2840;color:#f3f8fc}
+.gioco .gr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
+@media(max-width:980px){.gioco .gr{grid-template-columns:minmax(0,1fr)}}
+.gioco video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#071e31}
+.gioco p{font-size:18px;color:#d6e6f1}
+.gioco h3{font-size:24px;margin:clamp(28px,3vw,44px) 0 14px}
+.gbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.gbtns a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;border:2px solid #5cc8ff;color:#f3f8fc;font-weight:600;text-decoration:none}
+.gbtns a.go{background:#5cc8ff;color:#06263b}
+.gbtns a:hover{border-color:#fff}.gbtns a:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+.gioco #gmsg{min-height:26px;margin:10px 0 0;font-size:16px;color:#ffd84d}
+.usa{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px 32px}
+.usa li{border-top:3px solid #5cc8ff;padding-top:12px;color:#d6e6f1}
+.usa b{display:block;font:600 19px/1.3 "Space Grotesk",Inter,sans-serif;color:#fff;margin-bottom:4px}
+.gioco .prova{margin:clamp(24px,3vw,40px) 0 0;color:#1d1a05}
+#gdlg{width:100vw;height:100vh;max-width:none;max-height:none;padding:0;border:0;background:#0a2840}
+#gdlg iframe{width:100%;height:calc(100% - 52px);border:0;display:block}
+#gdlg button{height:44px;margin:4px 12px}
 /* presentazione */
 html{scroll-padding-top:72px}
 .top{align-items:center;gap:14px clamp(20px,3vw,48px)}
@@ -200,7 +219,7 @@ html{scroll-padding-top:72px}
 .how span{color:#b9d8c7;font-size:15px;line-height:1.45}
 .navband{background:var(--bg)}
 @media(min-width:900px){.navband{position:sticky;top:0;z-index:5}}
-nav.links a[href="#correttore"]{border-color:var(--g)}
+nav.links a[href="#correttore"],nav.links a[href="#gioco"]{border-color:var(--g)}
 footer.band .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
 footer .by{font:500 17px "Space Grotesk",sans-serif;color:var(--ink)}
 footer a.yt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;background:#e62117;color:#fff;font-weight:600;text-decoration:none}
@@ -257,7 +276,7 @@ footer a.yt svg{width:20px;height:14px}
 </ol></div></section>
 
 <div class="band navband" style="padding-block:0"><div class="wrap">
-<nav class="links" aria-label="Sezioni"><a href="#soluzione">Soluzione</a><a href="#correttore">Correttore</a><a href="#pneumatico">Schema pneumatico</a><a href="#elettro">Schema elettropneumatico</a><a href="#karnaugh">Mappe di Karnaugh</a><a href="#guida">Guida</a></nav>
+<nav class="links" aria-label="Sezioni"><a href="#soluzione">Soluzione</a><a href="#correttore">Correttore</a><a href="#pneumatico">Schema pneumatico</a><a href="#elettro">Schema elettropneumatico</a><a href="#karnaugh">Mappe di Karnaugh</a><a href="#guida">Guida</a><a href="#gioco">Gioco per la classe</a></nav>
 </div></div>
 
 <section class="band" id="soluzione"><div class="wrap">
@@ -310,6 +329,43 @@ footer a.yt svg{width:20px;height:14px}
 <h3>A cosa servono le mappe di Karnaugh in pneumatica</h3>
 <p>Servono a ricavare e semplificare le equazioni logiche dei comandi a partire dallo stato dei finecorsa. Se lo stesso stato si ripete in passi diversi, si aggiungono delle memorie.</p>
 </div></section>
+<section class="band gioco" id="gioco"><div class="wrap">
+<h2>Pressione Massima, il gioco per la classe</h2>
+<div class="gr">
+<video src="pressione-massima.mp4" poster="pressione-massima.jpg" controls playsinline preload="none" aria-label="Video di presentazione del gioco Pressione Massima"></video>
+<div>
+<p>Una sfida a squadre per ripassare la pneumatica: 60 domande su cilindri, valvole, logica AND e OR e cicli, poi cinque circuiti da completare e collaudare e una sfida finale sul ciclo A+/A−.</p>
+<p>Si gioca nel browser, sullo schermo della classe. Il punteggio e i turni li tiene il gioco.</p>
+<div class="gbtns"><a class="go" id="gplay" href="pressione-massima.html">Gioca ora</a><a id="gdown" href="pressione-massima.html" download="Pressione-Massima.html">Scarica una copia</a></div>
+<p id="gmsg" role="status"></p>
+<p>La copia è un solo file: si apre con un doppio clic e funziona anche senza internet.</p>
+</div>
+</div>
+<h3>Come si usa in classe</h3>
+<ol class="usa">
+<li><b>Prima della lezione</b>Apri il gioco sul PC collegato al proiettore o alla lavagna interattiva e prova l'audio. Senza rete, usa la copia scaricata.</li>
+<li><b>Forma le squadre</b>Da 2 a 6 squadre di 3-5 studenti. A ogni turno cambia il portavoce, così rispondono tutti.</li>
+<li><b>Scegli tempo e livello</b>Per una classe alle prime armi usa 45 o 60 secondi. Puoi aprire subito il livello che ti serve toccandolo in alto.</li>
+<li><b>Fai motivare la risposta</b>Prima di toccare l'opzione, la squadra dice il perché. Dopo, leggete insieme la spiegazione sullo schermo.</li>
+<li><b>Usa il banco prova come laboratorio</b>Nel livello 5 si trascina il componente mancante e si preme Start: chiedi di prevedere il movimento prima della prova.</li>
+<li><b>Chiudi con la sfida finale</b>Ogni squadra punta dei punti e mette in ordine le fasi del ciclo. Se il tempo finisce, il browser ricorda la partita e si riprende la volta dopo.</li>
+</ol>
+<p class="prova"><b>Vuoi un altro argomento nel gioco?</b><a href="https://www.youtube.com/post/UgkxVTLwklELNwPcZGis6wHuYFt5Xq54U21Y" target="_blank" rel="noopener">Scrivi nei commenti su YouTube quale vorresti aggiungere</a></p>
+</div></section>
+<dialog id="gdlg" aria-label="Pressione Massima"><button type="button">Chiudi il gioco</button></dialog>
+<script>
+// dentro claude.ai i link ai file e i download passano dal visualizzatore; sul sito bastano i link normali
+if(window.claude&&window.claude.use){
+  const q=i=>document.getElementById(i),dlg=q('gdlg');
+  q('gplay').addEventListener('click',e=>{e.preventDefault();const f=document.createElement('iframe');f.src='pressione-massima.html';f.title='Pressione Massima';f.allow='fullscreen; autoplay';dlg.append(f);dlg.showModal()});
+  dlg.querySelector('button').addEventListener('click',()=>dlg.close());
+  dlg.addEventListener('close',()=>dlg.querySelector('iframe')?.remove());
+  q('gdown').addEventListener('click',async e=>{e.preventDefault();
+    try{const d=await window.claude.use('downloads');if(!d)throw 0;const r=await fetch('pressione-massima.html');if(!r.ok)throw 0;await d.save({filename:'Pressione-Massima.html',data:new Blob([await r.text()],{type:'text/html'})});q('gmsg').textContent='Copia salvata: Pressione-Massima.html'}
+    catch(_){q('gmsg').textContent='Download non completato. Riprova.'}});
+}
+</script>
+
 <footer class="band"><div class="wrap">
 <div><p class="by">SequenzA, Release 1.0, creata da Tommaso Di Leo</p><p>Cilindri a doppio effetto, valvole bistabili, partenza con stelo dentro o fuori, fino a 4 cilindri.</p></div>
 <a class="yt" href="https://www.youtube.com/channel/UCJSzROr1mOLYLQx-7Kt0GxQ" target="_blank" rel="noopener"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="4" fill="#fff"/><path d="M8 4l5 3-5 3z" fill="#e62117"/></svg>Canale YouTube</a>

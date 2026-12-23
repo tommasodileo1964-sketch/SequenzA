@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Pressione Massima: gioco a squadre di pneumatica per la classe. Cilindri, valvole, logica AND e OR, circuiti e cicli, con banco prova e simulazione.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pressione Massima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gara a squadre in aula, energica ma curata, leggibile da 6 metri
+   IDEA: il quadro comandi di un impianto pneumatico su carta da disegno tecnico; la pressione sale di livello in livello
+   PICTURE: il tabellone come pannello di pulsanti metallici; manometri per i punteggi; mascotte manometro e cilindro
+   COLOUR and TYPE: blu acciaio notte, linee aria azzurre, ago rosso, oro per i vincitori; Barlow Condensed + Barlow
+   LAYOUT: barra comandi e livelli in alto, tabellone al centro, manometri squadre in basso, tutto in 100vh */
+:root{color-scheme:dark;--bg:#0a2840;--bg2:#071e31;--panel:rgba(20,64,96,.72);--line:#2d6f99;--air:#5cc8ff;--ink:#f3f8fc;--mute:#9fc0d6;--red:#ff4b3a;--ok:#27c07a;--gold:#ffcf4a;--card:#fbfcfd;--cink:#0d2233;--C:"Barlow Condensed",Barlow,"Arial Narrow",sans-serif;--B:Barlow,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{font-size:clamp(13px,1.12vw,30px)}
+body{margin:0;height:100vh;overflow:hidden;color:var(--ink);font:500 1rem/1.35 var(--B);-webkit-user-select:none;user-select:none;
+ background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(92,200,255,.22),transparent 60%),radial-gradient(ellipse at 50% 120%,rgba(0,0,0,.5),transparent 60%),
+ repeating-linear-gradient(0deg,rgba(92,200,255,.05) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,rgba(92,200,255,.05) 0 1px,transparent 1px 48px),linear-gradient(180deg,#0d3150,var(--bg2))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--air);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{height:100vh;display:grid;grid-template-rows:auto auto 1fr auto;padding:1.1vh 1.6vw;gap:1.1vh}
+header{display:flex;align-items:center;gap:1.2rem}
+.logo{display:flex;align-items:center;gap:.7rem}
+.logo svg{width:3.2rem;height:3.2rem;filter:drop-shadow(0 0 .6rem rgba(92,200,255,.5))}
+.logo h1{margin:0;font:800 2.2rem/1 var(--C);letter-spacing:.02em;background:linear-gradient(180deg,#fff 40%,#bfe6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo h1 span{background:linear-gradient(180deg,#9fe0ff,#2fb6ff);-webkit-background-clip:text;background-clip:text}
+.logo small{display:block;color:var(--mute);font-size:.85rem;font-weight:600}
+.tools{margin-left:auto;display:flex;gap:.45rem;flex-wrap:wrap}
+.tb{min-height:44px;padding:.35rem .9rem;border-radius:2rem;background:rgba(13,49,80,.8);border:1px solid var(--line);font-weight:700;font-size:.88rem;transition:background .2s}
+.tb:hover{background:#1b4e70}
+.tb.on{background:var(--air);color:#06263b;border-color:var(--air)}
+.tb.final{background:linear-gradient(180deg,#ff6a59,#e2321f);border-color:#ff8a7c;box-shadow:0 0 1rem rgba(255,75,58,.4)}
+#levels{display:flex;gap:.8vw;align-items:stretch}
+.lv{flex:1;display:flex;align-items:center;gap:.8rem;padding:.55vh 1rem;border-radius:.9rem;background:rgba(7,30,49,.75);border:2px solid #1c4c6e;text-align:left;transition:all .25s}
+.lv b{font:800 1.35rem/1 var(--C);white-space:nowrap}
+.lv span{font-size:.85rem;color:var(--mute);font-weight:600;white-space:nowrap}
+.lv i{margin-left:auto;font:800 1.1rem var(--C);font-style:normal;color:var(--mute);white-space:nowrap}
+.lv .seg{display:flex;gap:3px}
+.lv .seg u{width:.55rem;height:1.6rem;border-radius:2px;background:#1c4c6e;text-decoration:none}
+.lv.on{border-color:var(--lc);background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 26%,transparent),rgba(7,30,49,.75));box-shadow:0 0 1.4rem -0.4rem var(--lc)}
+.lv.on .seg u.f,.lv.done .seg u.f{background:var(--lc)}
+.lv.done i{color:var(--ok)}
+</style>
+<div id="app">
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#fbfcfd" stroke="#5cc8ff" stroke-width="4"/><path d="M12 38a19 19 0 1 1 36 0" fill="none" stroke="#0c2e45" stroke-width="3" stroke-dasharray="2 4.6"/><path d="M41 38a14 14 0 0 0-4-10" stroke="#ff4b3a" stroke-width="5" fill="none"/><line x1="30" y1="32" x2="44" y2="17" stroke="#ff4b3a" stroke-width="3.5" stroke-linecap="round"/><circle cx="30" cy="32" r="4" fill="#0c2e45"/></svg>
+    <div><h1>PRESSIONE <span>MASSIMA</span></h1><small>Sfida a squadre · Pneumatica</small></div>
+  </div>
+  <div class="tools">
+    <button class="tb" id="bAudio">Audio: sì</button>
+    <button class="tb" id="bEdit">Correggi punti</button>
+    <button class="tb" id="bUndo">Annulla ultima</button>
+    <button class="tb" id="bFull">Schermo intero</button>
+    <button class="tb final" id="bFinal">Sfida finale</button>
+    <button class="tb" id="bNew">Nuova partita</button>
+  </div>
+</header>
+<nav id="levels" aria-label="Livelli"></nav>
+
+<style>
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));gap:1.1vh .9vw;min-height:0}
+.cat{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.7vh .5rem;border-radius:.9rem;background:linear-gradient(180deg,rgba(7,30,49,.95),rgba(13,49,80,.9));border:1px solid #2d6f99;border-bottom:3px solid var(--lc);font:800 1.5rem/1.05 var(--C);text-align:center;min-height:7.6vh;text-wrap:balance}
+.cat svg{width:2.4rem;height:1.6rem;flex:none}
+.cell{position:relative;overflow:hidden;border-radius:1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:linear-gradient(160deg,#3384b8 0%,#1c5b86 38%,#123f60 100%);border:1px solid #63aedb;
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 14px rgba(0,0,0,.25),0 .55vh 0 #06192a,0 1vh 1.6vh rgba(0,0,0,.35);
+ color:#fff;transition:transform .15s,box-shadow .15s,filter .15s}
+.cell::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 10px 10px,#9fd3f2 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 10px) 10px,#9fd3f2 0 3px,transparent 4px),radial-gradient(circle at 10px calc(100% - 10px),#9fd3f2 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#9fd3f2 0 3px,transparent 4px);opacity:.55}
+.cell::after{content:"";position:absolute;top:-60%;left:-30%;width:40%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:rotate(18deg);transition:left .6s}
+.cell:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 .8vh 0 #06192a,0 0 2rem -0.3rem var(--lc)}
+.cell:hover::after{left:110%}
+.cell:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 .15vh 0 #06192a}
+.cell .v{font:800 5.4rem/1 var(--C);text-shadow:0 .25rem 0 rgba(0,0,0,.25),0 0 1.4rem rgba(92,200,255,.35)}
+.cell .u{font:700 .95rem var(--B);color:#bfe6ff;letter-spacing:.04em}
+.cell.used{background:rgba(5,22,36,.75);border:1px dashed #1f4a68;box-shadow:inset 0 0 1.2rem rgba(0,0,0,.5);cursor:default;filter:none;transform:none}
+.cell.used::before,.cell.used::after{display:none}
+.cell .who{font:700 1.15rem var(--B);color:var(--mute);text-align:center;padding:0 .6rem;display:flex;align-items:center;gap:.4rem}
+.cell .who i{width:.9rem;height:.9rem;border-radius:50%;flex:none}
+.cell .who.p{color:#fff}
+</style>
+<main id="board"></main>
+
+<style>
+#teams{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.8vw}
+.team{position:relative;display:flex;align-items:center;gap:.7rem;padding:.7vh .9rem;border-radius:1rem;background:linear-gradient(180deg,rgba(20,64,96,.85),rgba(9,36,58,.9));border:1px solid #2d6f99;border-top:4px solid var(--c);transition:transform .3s}
+.team.turn{box-shadow:0 0 0 2px var(--c),0 0 2.4rem -0.3rem var(--c);animation:glow 1.6s ease-in-out infinite;transform:translateY(-.4vh)}
+@keyframes glow{50%{box-shadow:0 0 0 2px var(--c),0 0 1rem -0.6rem var(--c)}}
+.team svg{width:5.6rem;height:4.3rem;flex:none}
+.tname{font:800 1.35rem/1.05 var(--C);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tscore{font:800 2.6rem/1 var(--C);font-variant-numeric:tabular-nums}
+.tscore small{font-size:1rem;color:var(--mute);margin-left:.25rem}
+.tscore.bump{animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.25);color:var(--gold)}}
+.tturn{font-size:.8rem;font-weight:800;color:var(--c);height:1rem;letter-spacing:.03em}
+.plus{position:absolute;right:1rem;top:-.5rem;font:800 2rem var(--C);color:var(--gold);text-shadow:0 .15rem .4rem rgba(0,0,0,.5);animation:rise 1.6s forwards;pointer-events:none}
+@keyframes rise{0%{opacity:0;transform:translateY(1rem) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-3rem)}}
+.adj{display:none;gap:.3rem;margin-left:auto}
+.editing .adj{display:flex;flex-direction:column}
+.adj button{min-width:3.4rem;min-height:40px;border-radius:.5rem;background:#0a2639;border:1px solid var(--line);font-weight:800}
+</style>
+<footer id="teams"></footer>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(6,30,50,.82),rgba(2,10,18,.93));display:flex;align-items:center;justify-content:center;padding:2.5vh 3vw;z-index:10;backdrop-filter:blur(4px)}
+.qcard{width:min(92vw,100rem);max-height:95vh;display:flex;flex-direction:column;background:var(--card);color:var(--cink);border-radius:1.6rem;box-shadow:0 0 0 .4rem rgba(92,200,255,.25),0 2rem 5rem rgba(0,0,0,.6);overflow:hidden;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.qcard.shake{animation:shake .5s}
+@keyframes pop{from{transform:scale(.8) translateY(4vh);opacity:0}}
+@keyframes appear{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-1.2rem)}40%,80%{transform:translateX(1.2rem)}}
+.qhead{display:flex;align-items:center;gap:1rem;padding:1.4vh 2rem;background:linear-gradient(90deg,#0a2840,#14476d);color:#fff}
+.qlv{font:800 1.2rem var(--C);color:#06263b;background:var(--lc);border-radius:2rem;padding:.1rem .8rem}
+.qcat{font:800 1.6rem var(--C);color:var(--air)}
+.qval{font:800 1.6rem var(--C);background:#fff;color:#0c2e45;border-radius:.5rem;padding:0 .7rem}
+.qx2{font:800 1.4rem var(--C);background:var(--red);border-radius:.5rem;padding:0 .7rem;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.6}}
+.qwho{margin-left:auto;font:800 1.6rem var(--C);display:flex;align-items:center;gap:.5rem}
+.qwho i{width:1.2rem;height:1.2rem;border-radius:50%;display:inline-block;box-shadow:0 0 .6rem currentColor}
+.tleft{font:800 2.2rem var(--C);width:4.5rem;text-align:right;font-variant-numeric:tabular-nums}
+.timer{height:1.1vh;min-height:8px;background:#dfe7ee}
+.timer b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2fb6ff,#5cc8ff);transition:width .1s linear}
+.timer.low b{background:var(--red)}
+.qbody{padding:2.4vh 2.4rem 1vh;display:flex;gap:2rem;align-items:center;overflow:auto}
+.qtext{flex:1;font:700 2.6rem/1.15 var(--B);text-wrap:balance}
+.qfig{flex:none;width:34%;background:#f1f5f8;border:2px solid #d5e0e8;border-radius:1rem;padding:.6rem}
+.qfig svg{display:block;width:100%;height:auto}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.4vh 1.2rem;padding:1.4vh 2.4rem}
+.opt{display:flex;align-items:center;gap:1rem;text-align:left;min-height:9vh;padding:1vh 1.2rem;border-radius:1rem;background:linear-gradient(180deg,#f3f7fa,#e5eef4);border:3px solid #c9d8e3;font:700 1.8rem/1.15 var(--B);color:var(--cink);transition:transform .12s,border-color .12s}
+.opt:hover:not(:disabled){border-color:#0c2e45;transform:translateY(-2px)}
+.opt b{flex:none;display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;color:#fff;font:800 1.7rem var(--C);background:var(--oc)}
+.opt:nth-child(1){--oc:#e2453a}.opt:nth-child(2){--oc:#1f8fd6}.opt:nth-child(3){--oc:#e3a019}.opt:nth-child(4){--oc:#1fa463}
+.opt:disabled{cursor:default}
+.opt.no{background:#fde4e1;border-color:var(--red);opacity:.7;text-decoration:line-through}
+.opt.yes{background:#dcf6e9;border-color:var(--ok);animation:pulse .6s 2}
+.opt.yes b{background:var(--ok)}
+.opt.dim{opacity:.35}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.qfoot{display:flex;align-items:center;gap:1rem;padding:1.4vh 2.4rem 2vh;min-height:9vh;flex-wrap:wrap}
+.msg{flex:1;font:700 1.45rem/1.25 var(--B)}
+.msg .ok{color:#14864f}.msg .ko{color:#c0392b}
+.msg em{display:block;font-style:normal;font-weight:600;font-size:1.15rem;color:#36556b;margin-top:.3rem}
+.big{min-height:64px;padding:.6rem 1.6rem;border-radius:.9rem;background:linear-gradient(180deg,#14476d,#0a2840);color:#fff;font:800 1.6rem var(--C);box-shadow:0 .3rem 0 #04121e}
+.big.ghost{background:#e3ebf1;color:#0c2e45;box-shadow:0 .3rem 0 #b8c8d4}
+.steal{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+.steal .lab{font:800 1.8rem var(--C);color:#c0392b;margin-right:.4rem}
+.sb{min-height:64px;padding:.5rem 1.2rem;border-radius:.9rem;color:#fff;font:800 1.45rem var(--C);background:var(--c);box-shadow:0 .3rem 0 rgba(0,0,0,.3)}
+</style>
+<div class="ov hide" id="qov" role="dialog" aria-modal="true">
+  <div class="qcard" id="qcard">
+    <div class="qhead"><span class="qlv" id="qlv"></span><span class="qcat" id="qcat"></span><span class="qval" id="qval"></span><span class="qx2 hide" id="qx2">BISTABILE ×2</span><span class="qwho" id="qwho"></span><span class="tleft" id="tleft"></span></div>
+    <div class="timer" id="timer"><b id="tbar"></b></div>
+    <div class="qbody"><div class="qtext" id="qtext"></div><div class="qfig hide" id="qfig"></div></div>
+    <div class="opts" id="opts"></div>
+    <div class="qfoot" id="qfoot"></div>
+  </div>
+</div>
+
+<style>
+/* festa per la risposta esatta */
+#cel{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,rgba(255,207,74,.3),rgba(2,10,18,.88) 62%);cursor:pointer}
+#cel .rays{position:absolute;width:140vmax;height:140vmax;background:repeating-conic-gradient(rgba(255,255,255,.09) 0 8deg,transparent 8deg 20deg);animation:spin 12s linear infinite;mask:radial-gradient(circle,#000 10%,transparent 55%);-webkit-mask:radial-gradient(circle,#000 10%,transparent 55%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#cel .mascot{position:relative;height:40vh;animation:boing .7s cubic-bezier(.2,1.6,.4,1)}
+#cel .mascot svg{height:100%;width:auto;display:block;overflow:visible}
+@keyframes boing{0%{transform:scale(.2) translateY(20vh)}}
+#cel h2{position:relative;margin:1vh 0 0;font:800 6rem/1 var(--C);color:#fff;text-shadow:0 .35rem 0 #e2321f,0 0 2rem rgba(255,207,74,.6);animation:pop .5s .15s both cubic-bezier(.2,1.6,.4,1)}
+#cel .pts{position:relative;margin-top:1.4vh;font:800 3rem var(--C);color:#06263b;background:var(--gold);border-radius:3rem;padding:.2rem 1.6rem;box-shadow:0 .4rem 0 #b8860b;animation:pop .5s .35s both cubic-bezier(.2,1.6,.4,1)}
+#cel .pts i{font-style:normal;display:inline-block;width:1.1rem;height:1.1rem;border-radius:50%;margin-right:.5rem;background:var(--c);vertical-align:.1rem;box-shadow:0 0 0 3px #fff}
+.m-needle{transform-origin:120px 128px;animation:needle 1.3s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes needle{0%{transform:rotate(-115deg)}55%{transform:rotate(80deg)}75%{transform:rotate(48deg)}100%{transform:rotate(62deg)}}
+.m-eye{transform-box:fill-box;transform-origin:center;animation:wink 2.4s .9s}
+@keyframes wink{0%,8%,100%{transform:scaleY(1)}4%{transform:scaleY(.1)}}
+.m-puff{transform-box:fill-box;transform-origin:center;animation:puff 1.1s ease-out both}
+@keyframes puff{0%{transform:scale(.2);opacity:0}30%{opacity:.95}100%{transform:scale(1.8);opacity:0}}
+.m-rod{animation:rod .9s .2s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes rod{0%{transform:translateX(0)}100%{transform:translateX(150px)}}
+.m-star{transform-box:fill-box;transform-origin:center;animation:star 1.3s .45s cubic-bezier(.2,.8,.3,1) both}
+@keyframes star{0%{transform:translate(0,0) rotate(0) scale(.6)}100%{transform:translate(90px,-120px) rotate(400deg) scale(1.5)}}
+.m-body{animation:recoil .4s .2s}
+@keyframes recoil{40%{transform:translateX(-14px)}}
+</style>
+<div id="cel" class="hide" aria-live="polite"><div class="rays"></div><div class="mascot" id="mascot"></div><h2 id="celT"></h2><div class="pts" id="celP"></div></div>
+
+<style>
+/* passaggio di livello */
+.lvl{text-align:center;max-width:90rem}
+.lvl .gauge{width:30vh;height:30vh;margin:0 auto;animation:boing .7s cubic-bezier(.2,1.6,.4,1)}
+.lvl .gn{transform-origin:100px 100px;transition:transform 1.6s cubic-bezier(.3,1.5,.5,1) .5s}
+.lvl .done{font:800 2rem var(--C);color:var(--ok);letter-spacing:.04em;margin:1vh 0 0}
+.lvl h2{margin:.4vh 0 0;font:800 7.4rem/1 var(--C);color:#fff;text-shadow:0 .4rem 0 var(--lc),0 0 3rem color-mix(in srgb,var(--lc) 60%,transparent);animation:pop .6s .3s both cubic-bezier(.2,1.6,.4,1)}
+.lvl h3{margin:.6vh 0 0;font:800 3rem var(--C);color:var(--lc)}
+.lvl p{font:600 1.5rem/1.4 var(--B);color:#d6e6f1;margin:1.4vh auto 3vh;max-width:60rem}
+.go{min-height:72px;padding:.6rem 2.4rem;border-radius:1rem;background:linear-gradient(180deg,#ff6a59,#e2321f);color:#fff;font:800 2.2rem var(--C);box-shadow:0 .4rem 0 #a52a1d,0 0 2rem rgba(255,75,58,.35)}
+.go.alt{background:rgba(20,64,96,.9);box-shadow:0 .4rem 0 #04121e;border:2px solid var(--line)}
+.go:active{transform:translateY(3px)}
+</style>
+<div class="ov hide" id="lov"><div class="lvl" id="lpanel"></div></div>
+
+<style>
+.splash{text-align:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.splash h2{margin:0;font:800 7rem/1 var(--C);color:#fff;text-shadow:0 .4rem 0 #ff4b3a}
+.splash p{font:700 2rem var(--B);color:var(--air);margin:.8rem 0 0}
+.splash svg{width:18rem;height:auto}
+</style>
+<div class="ov hide" id="sov"><div class="splash" id="splash"></div></div>
+
+<style>
+.panel{width:min(94vw,104rem);max-height:96vh;overflow:auto;background:linear-gradient(180deg,rgba(13,49,80,.96),rgba(7,30,49,.97));border:1px solid var(--line);border-radius:1.6rem;padding:2.4vh 2.6rem;box-shadow:0 2rem 5rem rgba(0,0,0,.5);animation:pop .4s}
+.panel h2{margin:0 0 .3rem;font:800 3.4rem/1 var(--C)}
+.panel h2 span{color:var(--air)}
+.panel p.lead{color:var(--mute);font-size:1.3rem;margin:.2rem 0 2vh}
+.row{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin-bottom:2vh}
+.row .l{font:800 1.5rem var(--C);width:12rem}
+.chip{min-width:4.2rem;min-height:56px;padding:.3rem 1rem;border-radius:.8rem;background:rgba(20,64,96,.9);border:2px solid var(--line);font:800 1.5rem var(--C)}
+.chip.on{background:var(--air);color:#06263b;border-color:var(--air)}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-bottom:1.8vh}
+.names label{display:flex;align-items:center;gap:.6rem;background:rgba(20,64,96,.9);border-radius:.8rem;padding:.5rem .8rem;border-left:.6rem solid var(--c)}
+.names input{flex:1;min-height:48px;background:transparent;border:0;border-bottom:2px solid var(--line);color:#fff;font:700 1.4rem var(--B)}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;margin:0 0 2vh}
+.ladder div{border-radius:1rem;padding:.7rem .9rem;background:rgba(20,64,96,.9);border-top:.35rem solid var(--lc)}
+.ladder b{display:block;font:800 1.7rem var(--C);color:var(--lc)}
+.ladder span{color:#d6e6f1;font-size:.98rem;line-height:1.3;display:block}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:0 0 2.4vh;padding:0;list-style:none}
+.rules li{background:rgba(20,64,96,.6);border-radius:.9rem;padding:.6rem .9rem;font-size:1rem;color:#d6e6f1}
+.rules b{display:block;font:800 1.4rem var(--C);color:#fff;margin-bottom:.2rem}
+</style>
+<div class="ov hide" id="setup">
+  <div class="panel">
+    <h2>Pronti a mettere in <span>pressione</span> la classe?</h2>
+    <p class="lead">Cinque livelli di pneumatica, dai simboli ai circuiti. Alla fine tutte le squadre si giocano la sfida finale.</p>
+    <div class="row"><span class="l">Squadre</span><div id="nTeams" style="display:flex;gap:.6rem"></div></div>
+    <div class="names" id="names"></div>
+    <div class="row"><span class="l">Tempo base</span><div id="tOpts" style="display:flex;gap:.6rem;flex-wrap:wrap"></div></div>
+    <div class="ladder" id="ladder"></div>
+    <ul class="rules">
+      <li><b>Scegli la casella</b>La squadra di turno sceglie categoria e valore.</li>
+      <li><b>Rubata!</b>Errore o tempo scaduto: un'altra squadra ruba per metà punti.</li>
+      <li><b>Memoria bistabile</b>In ogni livello c'è una casella nascosta che vale doppio.</li>
+      <li><b>Sfida finale</b>Si punta sul ciclo A+/A−. Tutto può ribaltarsi.</li>
+    </ul>
+    <div class="row" style="margin:0"><button class="go" id="bStart">Inizia la sfida</button><button class="go alt hide" id="bResume">Riprendi partita</button></div>
+  </div>
+</div>
+
+<style>
+.fsteps{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 1.2rem;margin:2vh 0}
+.fstep{display:flex;gap:1rem;align-items:center;background:rgba(20,64,96,.9);border-radius:1rem;padding:1.4vh 1.2rem;font:700 1.6rem/1.2 var(--B)}
+.fstep b{flex:none;display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:.7rem;background:var(--air);color:#06263b;font:800 2rem var(--C)}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:2vh 0}
+.wcard{background:rgba(20,64,96,.9);border-radius:1rem;padding:1rem;border-top:.5rem solid var(--c)}
+.wcard .tname{margin-bottom:.4rem}
+.wctl{display:flex;align-items:center;gap:.6rem}
+.wctl output{flex:1;text-align:center;font:800 2.6rem var(--C)}
+.wctl button{min-width:3.6rem;min-height:56px;border-radius:.7rem;background:#0a2639;border:2px solid var(--line);font:800 1.5rem var(--C)}
+.wcard small{color:var(--mute);font-size:.95rem}
+.judge{display:flex;gap:.6rem;margin-top:.6rem}
+.judge button{flex:1;min-height:56px;border-radius:.7rem;background:#0a2639;border:2px solid var(--line);font:800 1.4rem var(--C)}
+.judge button.ok.on{background:var(--ok);border-color:var(--ok)}
+.judge button.ko.on{background:var(--red);border-color:var(--red)}
+.answer{font:800 3.6rem var(--C);letter-spacing:.12em;color:var(--air)}
+.ftimer{font:800 3rem var(--C);color:#fff;margin-left:auto}
+</style>
+<div class="ov hide" id="fov"><div class="panel" id="fpanel"></div></div>
+
+<style>
+/* premiazione */
+#eov{background:#02080f;overflow:hidden}
+.beam{position:absolute;bottom:-10vh;width:40vw;height:130vh;background:linear-gradient(0deg,rgba(255,236,170,.0),rgba(255,236,170,.18) 60%,rgba(255,236,170,0));clip-path:polygon(45% 100%,55% 100%,100% 0,0 0);transform-origin:50% 100%;animation:sweep 2.6s ease-in-out infinite alternate;pointer-events:none}
+.beam.l{left:5vw;--a:-28deg;--b:12deg}.beam.r{right:5vw;--a:28deg;--b:-12deg;animation-delay:-1.3s}
+@keyframes sweep{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+.sus{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2;font:800 4.6rem/1.1 var(--C);color:#fff;animation:sus 2.8s forwards}
+.sus small{display:block;font:700 1.8rem var(--B);color:var(--gold);margin-top:1vh}
+@keyframes sus{0%{opacity:0;transform:scale(.8)}15%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1.5)}}
+.win{position:relative;text-align:center;opacity:0;width:100%}
+.win.go2{opacity:1}
+.trophy{height:20vh;display:block;margin:0 auto;opacity:0}
+.go2 .trophy{animation:drop 1s 1.9s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes drop{0%{opacity:0;transform:translateY(-60vh) rotate(-20deg)}100%{opacity:1;transform:none}}
+.win h2{margin:.6vh 0 0;font:800 6.6rem/1 var(--C);background:linear-gradient(100deg,#b8860b 0%,#ffe9a0 25%,#ffcf4a 45%,#fff6d0 55%,#d9a520 75%,#ffe9a0 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .3rem 0 rgba(0,0,0,.5));opacity:0}
+.go2 h2{animation:appear .7s 2.6s cubic-bezier(.2,1.6,.4,1) both,shine 3s 3.2s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.win .sub{font:700 1.8rem var(--B);color:#d6e6f1;opacity:0}
+.go2 .sub{animation:appear .5s 3s both}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:1.4rem;margin:2.6vh 0 2.4vh}
+.pod{width:17rem;text-align:center}
+.pod .bar{border-radius:1rem 1rem 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c) 30%,color-mix(in srgb,var(--c) 70%,#000));display:flex;align-items:flex-start;justify-content:center;padding-top:1rem;font:800 4rem var(--C);color:#fff;text-shadow:0 .2rem 0 rgba(0,0,0,.3);transform-origin:bottom;transform:scaleY(0)}
+.pod .n,.pod .s{opacity:0}
+.pod .n{font:800 1.8rem/1.05 var(--C);margin-bottom:.3rem}
+.pod .s{font:800 2.4rem var(--C);color:var(--gold)}
+.go2 .pod .bar{animation:grow .8s var(--d) cubic-bezier(.3,1.4,.5,1) forwards}
+.go2 .pod .n,.go2 .pod .s{animation:appear .5s calc(var(--d) + .5s) both}
+@keyframes grow{to{transform:scaleY(1)}}
+.others{display:flex;justify-content:center;gap:1.2rem;flex-wrap:wrap;color:var(--mute);font-size:1.3rem;margin-bottom:2vh;opacity:0}
+.go2 .others,.go2 .ebtn{animation:appear .5s 3.6s both}
+.ebtn{display:flex;gap:1rem;justify-content:center;opacity:0}
+</style>
+<div class="ov hide" id="eov"><div class="beam l"></div><div class="beam r"></div><div id="epanel" style="width:100%;display:flex;justify-content:center"></div></div>
+
+<style>
+/* banco prova */
+.cell.labc{grid-row:span 3;gap:.6vh}
+.cell .lnum{font:800 1.5rem var(--C);color:#bfe6ff}
+.cell .miss{margin-top:1.2vh;font:700 1rem var(--B);color:#06263b;background:var(--lc);border-radius:2rem;padding:.2rem .9rem}
+.cell.labc::before{background:radial-gradient(circle at 10px 10px,#9fd3f2 0 3px,transparent 4px),radial-gradient(circle at calc(100% - 10px) 10px,#9fd3f2 0 3px,transparent 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 26px)}
+.labw{width:99vw;height:98vh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--card);color:var(--cink);border-radius:1.6rem;overflow:hidden;box-shadow:0 0 0 .4rem rgba(46,230,197,.3),0 2rem 5rem rgba(0,0,0,.6);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.labw.shake{animation:shake .5s}
+.lbody{display:grid;grid-template-columns:19rem minmax(0,1fr);min-height:0}
+#pal{background:linear-gradient(180deg,#e9f0f5,#dfe8ef);border-right:2px solid #d0dce6;padding:1vh .9rem;display:flex;flex-direction:column;gap:1vh;overflow:auto}
+.palh{margin:0;font:800 1.3rem var(--C);color:#36556b}
+.pc{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.6vh .6rem;border-radius:1rem;background:#fff;border:3px solid #c9d8e3;cursor:grab;touch-action:none;transition:transform .12s,border-color .12s;box-shadow:0 .25rem 0 #c9d8e3}
+.pc:hover{transform:translateY(-2px);border-color:#0c2e45}
+.pc svg{height:9vh;width:100%;pointer-events:none}
+.pc span{font:700 1.05rem/1.15 var(--B);text-align:center;pointer-events:none}
+.pc.sel{border-color:#e3a019;background:#fff7e0;box-shadow:0 0 0 4px rgba(227,160,25,.35)}
+.pc.tried{opacity:.3;pointer-events:none;filter:grayscale(1)}
+.pc.tried span{text-decoration:line-through}
+.stage{display:flex;flex-direction:column;min-height:0;padding:.6vh 1rem .4vh}
+.lbd{margin:0 0 .5vh;font:700 1.35rem/1.2 var(--B);color:#0c2e45}
+#lbFoot{min-height:0;padding:.8vh 1.6rem 1.2vh}#lbFoot .msg{font-size:1.25rem}#lbFoot .msg em{font-size:1.05rem}
+#lov2{padding:1vh .5vw}
+#lbSvg{flex:1 1 0;min-height:0;width:100%;background:linear-gradient(#f6f9fb,#f6f9fb),repeating-linear-gradient(0deg,#e3ebf1 0 1px,transparent 1px 30px);background:repeating-linear-gradient(0deg,#e8eff4 0 1px,transparent 1px 30px),repeating-linear-gradient(90deg,#e8eff4 0 1px,#fbfcfd 1px 30px);border:2px solid #d5e0e8;border-radius:1rem;touch-action:none}
+.ctlrow{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding-top:.7vh}
+.ctl{min-height:64px;min-width:8rem;padding:.4rem 1.3rem;border-radius:1rem;background:linear-gradient(180deg,#f3f7fa,#dfe8ef);border:3px solid #b8c8d4;box-shadow:0 .35rem 0 #9fb2c0;font:800 1.55rem var(--C);color:#0c2e45}
+.ctl.on{background:linear-gradient(180deg,#2fb6ff,#1f8fd6);color:#fff;border-color:#0c6fa8;box-shadow:0 .05rem 0 #0c6fa8;transform:translateY(.3rem)}
+.ctl:disabled{opacity:.4;cursor:default}
+.big:disabled{opacity:.35;cursor:default}
+.ctlhint{font:600 1.1rem var(--B);color:#36556b}
+.pp{fill:none;stroke:#93a8b8;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.pa{fill:none;stroke:#1f8fd6;stroke-width:8;stroke-linejoin:round;stroke-linecap:round}
+.pf{fill:none;stroke:#c8ecff;stroke-width:3;stroke-dasharray:8 32;stroke-linecap:round}
+.slot rect{fill:rgba(46,230,197,.12);stroke:#13a88e;stroke-width:3;stroke-dasharray:12 8;animation:slotp 1.2s ease-in-out infinite}
+.slot.full rect{fill:none;stroke-opacity:.6;animation:none}
+.slot.hot rect{fill:rgba(255,207,74,.3);stroke:#e3a019}
+@keyframes slotp{50%{fill:rgba(46,230,197,.28)}}
+.dghost{position:fixed;z-index:80;pointer-events:none;width:14rem;padding:.4rem;border-radius:1rem;background:rgba(255,255,255,.92);border:3px solid #e3a019;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 1rem 2rem rgba(0,0,0,.35)}
+.dghost.ok{border-color:#13a88e;transform:translate(-50%,-50%) scale(1.08)}
+.dghost svg{width:100%;height:auto;display:block}
+</style>
+<div class="ov hide" id="lov2"><div class="labw" id="lab">
+ <div class="qhead"><span class="qlv" id="lbLv"></span><span class="qcat" id="lbT"></span><span class="qval" id="lbV"></span><span class="qwho" id="lbWho"></span><span class="tleft" id="lbLeft"></span></div>
+ <div class="timer" id="lbTimer"><b id="lbBar"></b></div>
+ <div class="lbody"><aside id="pal"></aside><div class="stage"><p class="lbd" id="lbD"></p><svg id="lbSvg" viewBox="0 0 860 575" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schema del circuito"></svg><div class="ctlrow" id="lbCtl"></div></div></div>
+ <div class="qfoot" id="lbFoot"></div>
+</div></div>
+
+<style>
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#toast{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);background:#fff;color:#0c2e45;font:700 1.2rem var(--B);padding:.8rem 1.4rem;border-radius:.8rem;z-index:70;box-shadow:0 1rem 2rem rgba(0,0,0,.4)}
+</style>
+<canvas id="fx"></canvas>
+<div id="toast" class="hide"></div>
+
+<script>
+{
+/* ---------- contenuti ---------- */
+const LV=[
+ {n:"Livello 1",t:"Bassa pressione",bar:2,v:[100,200,300],c:"#5cc8ff",d:"Riconoscere e definire: simboli, cifre, nomi."},
+ {n:"Livello 2",t:"Media pressione",bar:4,v:[200,400,600],c:"#ffc23d",d:"Capire il funzionamento e confrontare."},
+ {n:"Livello 3",t:"Alta pressione",bar:6,v:[300,600,900],c:"#ff4b3a",d:"Simboli, logica e circuiti: si ragiona."},
+ {n:"Livello 4",t:"Sovrapressione",bar:8,v:[400,800,1200],c:"#b57bff",d:"Calcoli, collegamenti e casi limite: per veri esperti."},
+ {n:"Livello 5",t:"Banco prova",bar:10,v:[500,600,700,800,1000],c:"#2ee6c5",lab:true,d:"Circuiti da completare: si trascina il componente mancante e si collauda il circuito."}
+];
+const CATS=[
+ {n:"Cilindri",ic:'<rect x="2" y="5" width="26" height="14" rx="1"/><path d="M10 6v12M10 12h26" stroke-width="3"/>'},
+ {n:"Valvole 3/2",ic:'<rect x="2" y="4" width="15" height="16"/><rect x="17" y="4" width="15" height="16"/><path d="M6 19l7-13M21 4l7 13"/>'},
+ {n:"Valvole 4/2 e 5/2",ic:'<rect x="2" y="4" width="16" height="16"/><rect x="18" y="4" width="16" height="16"/><path d="M6 19l6-14M14 5l1 14M22 19l6-14M30 5l1 14"/>'},
+ {n:"Logica AND / OR",ic:'<rect x="6" y="3" width="20" height="18" rx="2"/><path d="M0 8h6M0 16h6M26 12h8"/><text x="16" y="17" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="none" font-family="Arial">&amp;</text>'},
+ {n:"Circuiti e cicli",ic:'<path d="M28 12a10 10 0 1 1-4-8"/><path d="M25 0l-1 5 5 1"/>'}
+];
+/* Q[livello][categoria] = 3 domande, dalla più facile */
+const Q=[
+ [
+  [{q:"Quanti attacchi per l'aria ha un cilindro a semplice effetto?",o:["Uno","Due","Tre","Sei"],a:0,x:"Un solo foro: l'aria spinge da una parte, la molla riporta a riposo."},
+   {q:"Nel cilindro a semplice effetto, che cosa riporta lo stelo a riposo?",o:["L'aria compressa","La molla interna","Il finecorsa a0","La valvola AND"],a:1,x:"Quando la camera va in scarico è la molla a riportare lo stelo."},
+   {q:"Quale cilindro lavora in tutte e due le direzioni?",o:["Semplice effetto spingente","Semplice effetto traente","Cilindro a doppio effetto","Nessuno dei tre cilindri"],a:2,x:"Il doppio effetto ha due camere: l'aria agisce su entrambe le facce dello stantuffo."}],
+  [{q:"In una valvola 3/2, che cosa indica la cifra 1?",o:["Lo scarico verso l'esterno","L'uscita verso il cilindro","L'alimentazione dalla rete","Il pilotaggio della valvola"],a:2,x:"1 alimentazione, 2 utilizzo, 3 scarico."},
+   {q:"E la cifra 3?",o:["Lo scarico in atmosfera","L'alimentazione di rete","L'uscita verso l'utilizzo","La posizione centrale"],a:0,x:"3 è lo scarico."},
+   {q:"Che cosa vuol dire la sigla 3/2?",o:["3 bar e 2 cilindri","3 vie e 2 posizioni","3 posizioni e 2 vie","3 pulsanti e 2 vie"],a:1,x:"Il primo numero conta le vie, il secondo le posizioni, cioè i quadrati del simbolo."}],
+  [{q:"Vero o falso: la valvola 4/2 ha un solo scarico.",o:["Vero","Falso"],a:0,x:"Vero: la 4/2 ha un solo scarico comune (3); la 5/2 ne ha due (3 e 5)."},
+   {q:"Quale valvola serve per comandare un cilindro a doppio effetto?",o:["3/2 normalmente chiusa","Valvola selettrice OR","5/2 con ritorno a molla","Valvola a due pressioni"],a:2,x:"Il doppio effetto ha due attacchi: serve una valvola con due uscite, 4/2 o 5/2."},
+   {q:"Quanti scarichi ha una valvola 5/2?",o:["Zero","Uno","Due","Tre"],a:2,x:"Due scarichi separati: 2 scarica su 3, 4 scarica su 5."}],
+  [{q:"La valvola a due pressioni realizza la funzione…",o:["AND","OR","NOT","YES"],a:0,x:"L'uscita va in pressione solo se entrambi gli ingressi sono alimentati."},
+   {q:"La valvola selettrice realizza la funzione…",o:["AND","OR","NOT","YES"],a:1,x:"Basta uno dei due ingressi per avere aria in uscita."},
+   {q:"Circuito AND con i pulsanti A e B: quando esce lo stelo?",o:["Basta premere A oppure B","Con A e B premuti insieme","Premendo A per due volte","Mai, resta sempre dentro"],a:1,x:"Servono tutti e due i pulsanti; rilasciandone uno si torna alla situazione iniziale."}],
+  [{q:"Nel ciclo A+/A−, che cosa indica A+?",o:["Lo stelo rientra","Lo stelo esce fuori","Si preme lo Start","La pressione sale"],a:1,x:"+ è la corsa di uscita (camera positiva), − il rientro."},
+   {q:"Nei circuiti, che cosa sono a0 e a1?",o:["Due cilindri del circuito","Due finecorsa dello stelo","Due scarichi della valvola","Due manometri della rete"],a:1,x:"Sono valvole 3/2 a rullo: a0 a stelo dentro, a1 a stelo fuori."},
+   {q:"Che valvola si usa di solito come pulsante di Start?",o:["5/2 bistabile a leva","3/2 NC con pulsante","Valvola selettrice OR","4/2 con molla e leva"],a:1,x:"Lo Start è una 3/2 NC a pulsante: premuta manda il segnale."}]
+ ],
+ [
+  [{q:"Che cilindro è rappresentato nel simbolo?",fig:"se",o:["Doppio effetto ammortizzato","Semplice effetto spingente","Semplice effetto traente","Cilindro a stelo passante"],a:1,x:"Un solo attacco e molla nella camera anteriore: l'aria fa uscire lo stelo (spingente)."},
+   {q:"Quale dei due cilindri consuma meno aria?",o:["Il doppio effetto","Il semplice effetto","Consumano lo stesso","Dipende dalla valvola"],a:1,x:"Il semplice effetto ha una sola camera da riempire: minor consumo d'aria."},
+   {q:"Perché il cilindro a semplice effetto ha una corsa breve?",o:["Perché ha due camere d'aria","Perché la molla occupa spazio","Perché la pressione è bassa","Perché lo stantuffo è leggero"],a:1,x:"La molla occupa spazio e non può essere troppo lunga: corsa breve."}],
+  [{q:"Su quale quadrato del simbolo si scrivono le cifre 1, 2, 3?",o:["Sul quadrato azionato","Sul quadrato di riposo","Su entrambi i quadrati","Su nessuno dei quadrati"],a:1,x:"Le valvole si disegnano sempre a riposo: le cifre vanno su quel quadrato."},
+   {q:"Una 3/2 normalmente chiusa (NC) a riposo:",o:["1 collegata a 2, scarico 3 chiuso","1 chiusa, 2 collegata allo scarico 3","Tutte le vie 1, 2 e 3 sono chiuse","1 collegata a 3, uscita 2 chiusa"],a:1,x:"NC: a riposo l'alimentazione è chiusa e il cilindro si scarica; azionata, l'aria passa da 1 a 2."},
+   {q:"In una 3/2 monostabile, che cosa la tiene in posizione di riposo?",o:["Il pilotaggio 12","La molla di ritorno","L'aria di scarico","Il finecorsa a rullo"],a:1,x:"La molla riporta e mantiene la valvola a riposo quando non è azionata."}],
+  [{q:"Che cosa riporta a riposo una 5/2 monostabile?",o:["Il segnale sul pilotaggio 14","La molla, tolto il segnale","Lo scarico 5 che si apre","Niente, resta dove si trova"],a:1,x:"Monostabile: una posizione di riposo ben definita, data dalla molla."},
+   {q:"Che cosa fa una 5/2 bistabile quando il segnale di pilotaggio sparisce?",o:["Torna a riposo con la molla","Scarica entrambe le uscite","Resta dov'è: fa da memoria","Si ferma a metà della corsa"],a:2,x:"Non ha molla: mantiene l'ultimo comando ricevuto, basta un impulso."},
+   {q:"Una 5/2 con un pilotaggio pneumatico diventa una 6/2?",o:["Sì, il pilotaggio è una via in più","No, il pilotaggio non conta come via","Sì, ma solo nella versione bistabile","No, diventa una 5/3 a centro chiuso"],a:1,x:"Il pilotaggio è un comando, non una via: resta una 5/2."}],
+  [{q:"Valvola a due pressioni con pressioni diverse sui due ingressi: in uscita che pressione c'è?",o:["La più alta","La loro somma","La più bassa","La loro media"],a:2,x:"Passa la pressione minore."},
+   {q:"AND senza valvola a due pressioni: come si collegano i pulsanti A e B?",o:["In parallelo, con una selettrice","In serie: 2 di A alimenta 1 di B","Ognuno su un pilotaggio diverso","Con una 5/2 bistabile in mezzo"],a:1,x:"Con A e B in serie l'aria arriva solo se sono premuti insieme."},
+   {q:"Per la funzione OR, perché non si collegano direttamente le uscite di due pulsanti?",o:["La pressione in uscita raddoppia","L'aria scarica dal pulsante libero","Il cilindro uscirebbe senza comando","Servirebbe una valvola 5/2 in più"],a:1,x:"Senza selettrice il segnale va in scarico dal pulsante a riposo."}],
+  [{q:"Nel ciclo semiautomatico con 5/2 bistabile, a che cosa serve il finecorsa a1?",o:["A far uscire lo stelo","A far rientrare lo stelo","A fermare il compressore","Ad alimentare lo Start"],a:1,x:"A fine corsa lo stelo aziona a1, che pilota la 5/2 e lo fa rientrare."},
+   {q:"Perché il finecorsa a0 si collega in serie con Start?",o:["Per raddoppiare la forza utile","Per partire solo a stelo dentro","Per realizzare una funzione OR","Per scaricare prima il cilindro"],a:1,x:"Il segnale di Start passa solo se lo stelo è in a0."},
+   {q:"Perché nello schema il finecorsa a0 si disegna azionato?",o:["Perché è guasto e resta bloccato","Perché a riposo lo stelo lo preme","Perché è sempre normalmente aperto","Perché è collegato allo scarico"],a:1,x:"A riposo lo stelo è rientrato e tiene premuto il rullo di a0."}]
+ ],
+ [
+  [{q:"Nel cilindro a doppio effetto, perché la forza in tiro è minore di quella in spinta?",o:["La molla si oppone al rientro","Lo stelo riduce l'area utile","Nel rientro la pressione cala","Gli attriti diventano doppi"],a:1,x:"In tiro l'area utile è π(D²−d²)/4: lo stelo ne occupa una parte."},
+   {q:"Qual è la forza di spinta di un cilindro a doppio effetto? (D alesaggio, d stelo, p pressione, f molla)",o:["F = π·D²/4 · p","F = π·(D²−d²)/4 · p","F = π·D²/4 · p − f","F = π·d²/4 · p"],a:0,x:"In spinta l'aria agisce su tutta la superficie dello stantuffo."},
+   {q:"E la forza utile di un cilindro a semplice effetto?",o:["F = π·D²/4 · p + f","F = π·D²/4 · p − f","F = π·(D²−d²)/4 · p","F = π·d²/4 · p − f"],a:1,x:"L'aria deve vincere anche la molla: si toglie la sua forza f."}],
+  [{q:"Un cilindro a semplice effetto comandato da una 3/2 NA: a riposo dove si trova lo stelo?",o:["Stelo fuori","Stelo dentro","A metà corsa","Non definita"],a:0,x:"La NA a riposo manda l'aria da 1 a 2: il cilindro è in pressione e lo stelo è fuori."},
+   {q:"Che valvola è rappresentata nel simbolo?",fig:"v32",o:["3/2 normalmente aperta","3/2 normalmente chiusa","5/2 monostabile a leva","4/2 con ritorno a molla"],a:1,x:"Nel quadrato di riposo (lato molla) la via 1 è chiusa e 2 va allo scarico 3: 3/2 NC a pulsante."},
+   {q:"Che funzione logica realizza una 3/2 normalmente aperta (NA)?",o:["YES","NOT","AND","OR"],a:1,x:"Premendo, il segnale sparisce: è la negazione NOT. La NC invece è YES."}],
+  [{q:"Arriva un segnale sul pilotaggio 14 di questa 5/2. Dove va l'aria?",fig:"v52",o:["Da 1 a 2, e 4 scarica su 5","Da 1 a 4, e 2 scarica su 3","Da 1 a 5, e 4 scarica su 3","Da 4 a 2, e 1 resta chiusa"],a:1,x:"Il numero del pilotaggio dice il collegamento: 14 vuol dire da 1 a 4."},
+   {q:"Con una 5/2 monostabile e un comando a impulso, che cosa serve per tenere fuori lo stelo?",o:["Una seconda molla rigida","Una memoria 3/2 bistabile","Una valvola selettrice OR","Un finecorsa a1 a rullo"],a:1,x:"La monostabile vuole il segnale mantenuto: la memoria 3/2 bistabile lo conserva."},
+   {q:"Perché per la valvola 4/2 non si parla di normalmente chiusa o aperta?",o:["Perché non ha la molla di ritorno","Perché 1 alimenta sempre un'uscita","Perché ha due scarichi separati","Perché si usa col semplice effetto"],a:1,x:"In ogni posizione 1 alimenta 2 oppure 4: non c'è uno stato chiuso."}],
+  [{q:"Lo stelo esce se A e B sono premuti insieme oppure se S è commutato. Qual è la funzione logica?",o:["uscita = (A + B) · S","uscita = (A · B) + S","uscita = (A · B) · S","uscita = (A + B) + S"],a:1,x:"AND tra A e B, poi OR con il selettore S."},
+   {q:"Sempre con uscita = (A · B) + S: quale situazione fa uscire lo stelo?",o:["Solo A premuto, S a riposo","S commutato, nessun pulsante","Solo B premuto, S a riposo","Nessun comando, tutto fermo"],a:1,x:"S da solo basta: entra nella valvola selettrice finale."},
+   {q:"Lo stelo esce con A e B premuti, oppure con S commutato e un solo pulsante. Con S commutato che cosa basta?",o:["Premere A e B insieme","Premere A oppure B","Non premere niente","Premere S due volte"],a:1,x:"Uscita = (A·B) + S·(A+B): con S commutato basta un pulsante qualsiasi."}],
+  [{q:"Ciclo automatico: si preme Stop mentre lo stelo sta uscendo. Che cosa succede?",o:["Lo stelo si blocca a metà corsa","Lo stelo rientra subito di colpo","Finisce il ciclo e resta dentro","Il ciclo va avanti all'infinito"],a:2,x:"Stop toglie aria ad a0: il ciclo in corso finisce e lo stelo resta dentro."},
+   {q:"Ciclo A+/A− con Start, a0, a1: se l'operatore tiene premuto Start, che cosa succede?",o:["Il cilindro resta fermo fuori","Il ciclo si ripete di continuo","Lo stelo esce e non rientra","Il ciclo si ferma dopo un giro"],a:1,x:"Il ciclo riparte ogni volta che lo stelo torna in a0: lo evita il circuito antiripetitivo."},
+   {q:"Start-Stop-Ciclo singolo: perché la memoria e il pulsante Ciclo singolo entrano in una valvola selettrice?",o:["Per raddoppiare la pressione utile","Per non scaricare nell'altro ramo","Per realizzare una funzione AND","Per impedire che lo Stop agisca"],a:1,x:"Con la OR il segnale di un ramo non si perde nell'altro."}]
+ ],
+ [
+  [{q:"Nel cilindro a doppio effetto, che cos'è la camera negativa?",o:["Il lato pistone, corsa di uscita","Il lato stelo, corsa di rientro","La camera della molla di ritorno","Lo scarico 5 della valvola 5/2"],a:1,x:"Camera positiva = lato pistone (corsa +); camera negativa = lato stelo (corsa −)."},
+   {q:"Nel cilindro a semplice effetto, quanto vale circa la forza della molla rispetto a quella del pistone a 6 bar?",o:["0,5–1%","10–15%","40–50%","80–90%"],a:1,x:"La molla vale circa il 10–15% della forza del pistone a 6 bar."},
+   {q:"Cilindro a doppio effetto: area dello stantuffo 10 cm², pressione 6 bar (1 bar = 10 N/cm²). Quanto vale la forza di spinta teorica?",o:["60 N","600 N","6000 N","160 N"],a:1,x:"F = p · A = 60 N/cm² · 10 cm² = 600 N, senza togliere gli attriti."}],
+  [{q:"Una 3/2 NC viene azionata. Che cosa succede alle vie?",o:["1 chiusa, 2 va allo scarico 3","1 → 2 aperta, scarico 3 chiuso","1 → 3 aperta, uscita 2 chiusa","Tutte le vie 1, 2, 3 chiuse"],a:1,x:"Azionata, la NC alimenta l'uscita: 1 → 2, scarico 3 chiuso."},
+   {q:"Una 3/2 NA viene azionata. Che cosa succede alle vie?",o:["1 → 2 aperta, scarico 3 chiuso","1 chiusa, 2 va allo scarico 3","Lo scarico 3 alimenta l'uscita","Non cambia nulla nelle tre vie"],a:1,x:"La NA azionata toglie l'aria all'utilizzo: 1 chiusa, 2 → 3."},
+   {q:"Perché la 3/2 è la valvola ideale per un cilindro a semplice effetto?",o:["Perché ha due uscite separate","Perché basta un'uscita sola","Perché non ha bisogno di molla","Perché funziona da bistabile"],a:1,x:"Un solo ingresso/uscita sul cilindro: la 3/2 lo alimenta e lo scarica."}],
+  [{q:"In una 5/2, su quale scarico si scarica l'uscita 4?",o:["Sullo scarico 3","Sullo scarico 5","Sull'ingresso 1","Sull'utilizzo 2"],a:1,x:"2 scarica su 3, 4 scarica su 5."},
+   {q:"Si pilota il 12 di una 5/2 bistabile. Come si collegano le vie?",o:["1 → 4 e 2 → 3","1 → 2 e 4 → 5","1 → 3 e 2 → 5","1 → 5 e 4 → 2"],a:1,x:"Il pilotaggio 12 collega 1 con 2; l'altra uscita, la 4, va allo scarico 5."},
+   {q:"Che cosa ha in più la 5/2 rispetto alla 4/2?",o:["Una terza posizione centrale","Due scarichi separati, 3 e 5","Una terza uscita, la numero 6","La molla di ritorno a riposo"],a:1,x:"Stesse uscite 2 e 4, ma scarichi separati 3 e 5; costruttivamente è più semplice."}],
+  [{q:"Uscita = (A · B) + S · (A + B): quante valvole logiche servono?",o:["2 valvole","3 valvole","4 valvole","6 valvole"],a:2,x:"Due AND (A·B e S·(A+B)) e due OR (A+B e l'OR finale): quattro valvole."},
+   {q:"Uscita = (A · B) + S · (A + B): S è commutato ma nessun pulsante è premuto. Che cosa fa lo stelo?",o:["Esce fino in fondo","Resta tutto dentro","Esce e poi rientra","Esce solo a metà"],a:1,x:"S · (A + B) = 0 se A e B non sono premuti: nessun segnale arriva al pilotaggio."},
+   {q:"Uscita = (A · B) + S, valvola di potenza monostabile: lo stelo è fuori con A e B premuti e S a riposo. Si rilascia A. Che cosa succede?",o:["Lo stelo resta fuori","Lo stelo rientra subito","Lo stelo si ferma a metà","Il ciclo riparte da capo"],a:1,x:"Manca la AND, il pilotaggio va in scarico e la molla riporta la valvola a riposo: lo stelo rientra."}],
+  [{q:"5/2 monostabile con memoria 3/2 bistabile: a che cosa si collega il finecorsa a1?",o:["Al set della memoria","Al reset della memoria","Al pilotaggio della 5/2","In serie con il pulsante"],a:1,x:"A fine corsa a1 resetta la memoria: il pilotaggio va in scarico e lo stelo rientra."},
+   {q:"Ciclo automatico con 5/2 monostabile: che cosa alimenta l'uscita della memoria Start/Stop?",o:["Il pilotaggio della 5/2","Il finecorsa a0 a rullo","Il finecorsa a1 a rullo","Lo scarico della valvola"],a:1,x:"La memoria Start/Stop alimenta a0 in modo continuo: a ogni ritorno dello stelo il ciclo riparte."},
+   {q:"Ciclo A+/A− senza a0 in serie con Start: che cosa succede se l'operatore tiene premuto Start?",o:["Il ciclo si ferma dentro","Lo stelo non rientra più","Lo stelo rientra veloce","Non cambia proprio nulla"],a:1,x:"Con Start premuto la 5/2 riceve il comando di uscita insieme a quello di a1: lo stelo non rientra."}]
+ ]
+];
+const FINAL=["Si preme Start con lo stelo fermo in a0","La 5/2 bistabile riceve il segnale da a0 e commuta","Lo stelo esce (A+)","A fine corsa lo stelo aziona il finecorsa a1","La 5/2 torna nell'altra posizione e lo stelo rientra (A−)","Lo stelo si ferma in a0 e aspetta un nuovo Start"];
+const COLORS=["#ff4b3a","#2fb6ff","#ffc23d","#27c07a","#b57bff","#ff8ad0"];
+const DEFNAMES=["Cilindri","Stantuffi","Manometri","Valvole","Compressori","Pistoni"];
+const CHEERS=["Pressione perfetta!","Stelo fuori: giusto!","Valvola aperta, si passa!","Ciclo completato!","A tutta aria!","Segnale ricevuto!","Bersaglio centrato!","Finecorsa raggiunto!"];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S=null,cur=null,tmr=null,tEnd=0,tTot=0,lastTick=-1,shown=[];
+let cfg={n:4,names:DEFNAMES.slice(),time:30};
+const ROWS=3,NQ=CATS.length*ROWS;
+
+function save(){try{localStorage.setItem("pressioneMassima",JSON.stringify(S))}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem("pressioneMassima")||"null");return v&&v.teams&&v.used?v:null}catch(e){return null}}
+function snap(){S.hist=S.hist||[];const c=JSON.parse(JSON.stringify(S));delete c.hist;S.hist.push(JSON.stringify(c));if(S.hist.length>40)S.hist.shift()}
+const usedIn=L=>Object.keys(S.used).filter(k=>k[0]===String(L)).length;
+const nq=L=>LV[L].lab?5:NQ;
+const labSec=()=>S&&S.time?S.time+60:0;
+
+/* ---------- audio ---------- */
+let AC=null;
+function ac(){if(!S||!S.sound)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,d,type,vol,when){const a=ac();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+function hiss(d,vol,when){const a=ac();if(!a)return;const n=a.sampleRate*d,b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type="highpass";f.frequency.value=2500;g.gain.value=vol||.35;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+(when||0))}
+const SND={
+ ok(){hiss(.25,.25);[523,659,784,1047].forEach((f,i)=>tone(f,.28,"triangle",.22,.1+i*.09));tone(1568,.4,"sine",.12,.5)},
+ ko(){hiss(.7,.4);tone(140,.45,"sawtooth",.12)},
+ tick(){tone(1200,.05,"square",.06)},
+ pick(){tone(440,.08,"triangle",.15);tone(660,.1,"triangle",.15,.07)},
+ x2(){[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.22,"square",.1,i*.11))},
+ steal(){hiss(.35,.3);tone(300,.3,"sawtooth",.08,.05)},
+ level(){[262,330,392,523,392,523,659,784].forEach((f,i)=>tone(f,.3,"triangle",.18,i*.12));hiss(.8,.2,1)},
+ roll(){let t=0,i=0;while(t<2.5){tone(150+Math.random()*30,.06,"triangle",.18,t);t+=Math.max(.04,.16-i*.006);i++}},
+ fan(){[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.35,"square",.12,[0,.15,.3,.45,.75,1.05,1.2,1.4][i]));tone(1047,1.2,"triangle",.15,1.4)},
+ pop(){tone(200+Math.random()*400,.15,"sine",.08);hiss(.12,.08)}
+};
+
+/* ---------- simboli pneumatici ---------- */
+const AR='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0d2233"/></marker></defs>';
+const T=(x,y,t)=>`<text x="${x}" y="${y}" font-family="Barlow,Arial,sans-serif" font-weight="700" font-size="16" fill="#0d2233" text-anchor="middle">${t}</text>`;
+const blk=(x,y)=>`<path d="M${x} ${y}v-12M${x-7} ${y-12}h14" stroke="#0d2233" stroke-width="3" fill="none"/>`;
+function spring(x0,x1,y,h){h=h||12;let p=`M${x0} ${y}`,n=6,w=(x1-x0)/n;for(let i=0;i<n;i++)p+=`L${x0+w*i+w/2} ${y+(i%2?h:-h)}`;return p+`L${x1} ${y}`}
+const FIG={
+ se:`<svg viewBox="0 0 320 130" role="img" aria-label="simbolo cilindro"><g stroke="#0d2233" stroke-width="3" fill="none"><rect x="40" y="30" width="190" height="60"/><path d="M100 32v56" stroke-width="7"/><path d="M100 60H300" stroke-width="6"/><path d="${spring(106,226,60)}" stroke-width="2.5"/><path d="M60 90v28"/></g></svg>`,
+ v32:`<svg viewBox="0 0 240 130" role="img" aria-label="simbolo valvola">${AR}<g stroke="#0d2233" stroke-width="3" fill="none"><rect x="60" y="30" width="60" height="60"/><rect x="120" y="30" width="60" height="60"/><path d="M60 60H40M40 50v20"/><path d="M33 52a8 8 0 0 0 0 16"/><path d="${spring(180,215,60)}" stroke-width="2.5"/><path d="M150 30V12M135 90v20M165 90v20"/><path d="M75 88L90 34" marker-end="url(#ar)"/><path d="M150 32L164 86" marker-end="url(#ar)"/></g>${blk(105,90)}${blk(135,90)}${T(150,10,"2")}${T(135,126,"1")}${T(165,126,"3")}</svg>`,
+ v52:`<svg viewBox="0 0 300 140" role="img" aria-label="simbolo valvola 5/2">${AR}<g stroke="#0d2233" stroke-width="3" fill="none"><rect x="70" y="30" width="80" height="70"/><rect x="150" y="30" width="80" height="70"/><path d="M170 30V12M210 30V12M165 100v20M190 100v20M215 100v20"/><path d="M190 98L208 34" marker-end="url(#ar)"/><path d="M170 32L166 96" marker-end="url(#ar)"/><path d="M110 98L92 34" marker-end="url(#ar)"/><path d="M130 32L134 96" marker-end="url(#ar)"/><path d="M70 65H40M230 65H260" stroke-dasharray="6 5"/><path d="M40 55v20M260 55v20"/></g><path d="M58 65l-12-7v14z M242 65l12-7v14z" fill="#0d2233"/>${blk(215,100)}${blk(85,100)}${T(170,10,"4")}${T(210,10,"2")}${T(160,136,"5")}${T(190,136,"1")}${T(220,136,"3")}${T(26,70,"14")}${T(276,70,"12")}</svg>`
+};
+
+/* ---------- mascotte ---------- */
+function puffs(pts){return pts.map(([x,y,r,d])=>`<circle class="m-puff" cx="${x}" cy="${y}" r="${r}" fill="#e8f6ff" style="animation-delay:${d}s"/>`).join("")}
+function mascotGauge(){
+  let ticks="";for(let i=0;i<=12;i++){const t=Math.PI*(1.15-i*1.3/12),r1=86,r2=i%3?78:72;ticks+=`<line x1="${120+r1*Math.cos(t)}" y1="${128-r1*Math.sin(t)}" x2="${120+r2*Math.cos(t)}" y2="${128-r2*Math.sin(t)}" stroke="#0c2e45" stroke-width="${i%3?2:4}" stroke-linecap="round"/>`}
+  return `<svg viewBox="0 0 240 250">${puffs([[30,60,22,.3],[210,50,26,.45],[24,170,18,.6],[218,165,20,.35]])}
+  <rect x="104" y="214" width="32" height="30" rx="4" fill="#9aa9b4"/><rect x="96" y="236" width="48" height="12" rx="3" fill="#6d7f8c"/>
+  <circle cx="120" cy="120" r="104" fill="#2fb6ff"/><circle cx="120" cy="120" r="94" fill="#fbfcfd"/>
+  <path d="M${120+86*Math.cos(-.15)} ${128-86*Math.sin(-.15)}A86 86 0 0 0 ${120+86*Math.cos(.55)} ${128-86*Math.sin(.55)}" stroke="#ff4b3a" stroke-width="10" fill="none"/>${ticks}
+  <ellipse class="m-eye" cx="92" cy="104" rx="9" ry="13" fill="#0c2e45"/><ellipse class="m-eye" cx="148" cy="104" rx="9" ry="13" fill="#0c2e45"/>
+  <circle cx="95" cy="99" r="3.5" fill="#fff"/><circle cx="151" cy="99" r="3.5" fill="#fff"/>
+  <ellipse cx="74" cy="138" rx="12" ry="7" fill="#ffb3c0"/><ellipse cx="166" cy="138" rx="12" ry="7" fill="#ffb3c0"/>
+  <path d="M96 150q24 30 48 0z" fill="#0c2e45"/><path d="M106 160q14 10 28 0" fill="#ff7b8a"/>
+  <g class="m-needle"><path d="M120 128L116 70L120 50L124 70z" fill="#ff4b3a"/></g><circle cx="120" cy="128" r="10" fill="#0c2e45"/><circle cx="117" cy="125" r="3" fill="#fff" opacity=".7"/>
+  <text x="120" y="196" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="800" font-size="18" fill="#0c2e45">bar</text></svg>`;
+}
+function mascotCyl(){
+  return `<svg viewBox="0 0 470 260">${puffs([[30,190,24,.2],[14,150,16,.35],[46,226,18,.5]])}
+  <g class="m-rod"><rect x="200" y="118" width="190" height="24" rx="6" fill="#c9d6de" stroke="#6d7f8c" stroke-width="3"/>
+   <g class="m-star"><path d="M410 90l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="#ffcf4a" stroke="#b8860b" stroke-width="3"/></g></g>
+  <g class="m-body"><rect x="40" y="70" width="230" height="120" rx="26" fill="#2fb6ff" stroke="#0c6fa8" stroke-width="5"/>
+   <rect x="52" y="80" width="206" height="22" rx="11" fill="#fff" opacity=".35"/>
+   <rect x="58" y="190" width="30" height="34" rx="6" fill="#6d7f8c"/><rect x="222" y="190" width="30" height="34" rx="6" fill="#6d7f8c"/>
+   <ellipse class="m-eye" cx="122" cy="125" rx="11" ry="15" fill="#0c2e45"/><ellipse class="m-eye" cx="186" cy="125" rx="11" ry="15" fill="#0c2e45"/>
+   <circle cx="126" cy="119" r="4" fill="#fff"/><circle cx="190" cy="119" r="4" fill="#fff"/>
+   <ellipse cx="96" cy="152" rx="13" ry="7" fill="#ffb3c0"/><ellipse cx="212" cy="152" rx="13" ry="7" fill="#ffb3c0"/>
+   <path d="M128 152q26 32 52 0z" fill="#0c2e45"/><path d="M140 163q14 9 28 0" fill="#ff7b8a"/></g></svg>`;
+}
+function celebrate(pts,team){
+  $("#mascot").innerHTML=Math.random()<.5?mascotGauge():mascotCyl();
+  $("#celT").textContent=CHEERS[Math.floor(Math.random()*CHEERS.length)];
+  $("#celP").innerHTML=`<i style="--c:${team.color}"></i>+${pts} · ${esc(team.name)}`;
+  const c=$("#cel");c.classList.remove("hide");
+  burst(innerWidth/2,innerHeight*.45,90);setTimeout(()=>{burst(innerWidth*.25,innerHeight*.35,40);burst(innerWidth*.75,innerHeight*.35,40)},500);
+  clearTimeout(c._t);c._t=setTimeout(()=>c.classList.add("hide"),2800);
+}
+$("#cel").addEventListener("click",()=>$("#cel").classList.add("hide"));
+
+/* ---------- impostazioni ---------- */
+function renderSetup(){
+  $("#nTeams").innerHTML=[2,3,4,5,6].map(n=>`<button class="chip ${n===cfg.n?"on":""}" data-n="${n}">${n}</button>`).join("");
+  $("#names").innerHTML=Array.from({length:cfg.n},(_,i)=>`<label style="--c:${COLORS[i]}"><input data-i="${i}" maxlength="18" value="${esc(cfg.names[i])}" aria-label="Nome squadra ${i+1}"></label>`).join("");
+  $("#tOpts").innerHTML=[[20,"20 s"],[30,"30 s"],[45,"45 s"],[60,"60 s"],[0,"Senza tempo"]].map(([v,l])=>`<button class="chip ${v===cfg.time?"on":""}" data-t="${v}">${l}</button>`).join("");
+  $("#ladder").innerHTML=LV.map((l,i)=>`<div style="--lc:${l.c}"><b>${l.n} · ${l.bar} bar</b><span><strong>${l.t}</strong><br>${l.lab?"Circuiti":"Caselle"} ${l.v.join(" · ")}${cfg.time?` · ${l.lab?cfg.time+60:cfg.time+i*10} s`:""}</span></div>`).join("");
+}
+$("#nTeams").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b){cfg.n=+b.dataset.n;renderSetup()}});
+$("#tOpts").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){cfg.time=+b.dataset.t;renderSetup()}});
+$("#names").addEventListener("input",e=>{if(e.target.dataset.i!=null)cfg.names[+e.target.dataset.i]=e.target.value});
+$("#bStart").addEventListener("click",()=>{
+  const dbl=LV.map((l,L)=>l.lab?"x":`${L}-${Math.floor(Math.random()*CATS.length)}-${1+Math.floor(Math.random()*2)}`);
+  S={teams:Array.from({length:cfg.n},(_,i)=>({name:(cfg.names[i]||"").trim()||("Squadra "+(i+1)),color:COLORS[i],score:0})),turn:0,level:0,used:{},dbl,time:cfg.time,sound:S?S.sound:true,hist:[],final:false};
+  shown=S.teams.map(()=>0);save();$("#setup").classList.add("hide");render();showLevel(0,false);
+});
+$("#bResume").addEventListener("click",()=>{$("#setup").classList.add("hide");render()});
+
+/* ---------- tabellone ---------- */
+function gauge(score,max,color){
+  const f=Math.max(0,Math.min(1,score/max)),a=Math.PI*(1-f),x=50+34*Math.cos(a),y=52-34*Math.sin(a);
+  let ticks="";for(let i=0;i<=10;i++){const t=Math.PI*(1-i/10);ticks+=`<line x1="${50+40*Math.cos(t)}" y1="${52-40*Math.sin(t)}" x2="${50+(i%5?36:33)*Math.cos(t)}" y2="${52-(i%5?36:33)*Math.sin(t)}" stroke="#0c2e45" stroke-width="${i%5?1.5:2.5}"/>`}
+  return `<svg viewBox="0 0 100 64" aria-hidden="true"><path d="M4 52a46 46 0 0 1 92 0z" fill="#fbfcfd" stroke="${color}" stroke-width="4"/>${ticks}<line x1="50" y1="52" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ff4b3a" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="52" r="5" fill="#0c2e45"/></svg>`;
+}
+function render(){
+  if(!S)return;
+  const L=S.level,lv=LV[L];
+  document.documentElement.style.setProperty("--lc",lv.c);
+  $("#levels").innerHTML=LV.map((l,i)=>{const u=usedIn(i),d=u===nq(i);return `<button class="lv ${i===L?"on":""} ${d?"done":""}" style="--lc:${l.c}" data-lv="${i}"><span class="seg">${[0,1,2,3,4].map(k=>`<u class="${k<=i?"f":""}"></u>`).join("")}</span><span><b>${l.n}</b><br>${l.t} · ${l.bar} bar</span><i>${d?"✓":u+"/"+nq(i)}</i></button>`}).join("");
+  let h;
+  if(lv.lab){
+    h=LAB.map((c,ci)=>`<div class="cat"><svg viewBox="0 0 36 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="30" height="18" rx="3" stroke-dasharray="4 3"/><text x="18" y="17" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="none" font-family="Arial">?</text></svg>${esc(c.t)}</div>`).join("");
+    LAB.forEach((c,ci)=>{const id=`${L}-${ci}-0`,u=S.used[id];
+      if(u!==undefined){const t=S.teams[u];h+=`<button class="cell used labc" disabled><span class="who ${t?"p":""}">${t?`<i style="background:${t.color}"></i>${esc(t.name)}`:"nessuno"}</span></button>`}
+      else h+=`<button class="cell labc" data-id="${id}" aria-label="Circuito ${ci+1} per ${c.v}"><span class="lnum">Circuito ${ci+1}</span><span class="v">${c.v}</span><span class="u">punti</span><span class="miss">manca un componente</span></button>`});
+    $("#board").innerHTML=h;
+  } else {
+  h=CATS.map(c=>`<div class="cat"><svg viewBox="0 0 36 24" fill="none" stroke="#fff" stroke-width="2">${c.ic}</svg>${esc(c.n)}</div>`).join("");
+  for(let qi=0;qi<ROWS;qi++)CATS.forEach((c,ci)=>{
+    const id=`${L}-${ci}-${qi}`,u=S.used[id];
+    if(u!==undefined){const t=S.teams[u];h+=`<button class="cell used" disabled aria-label="già giocata"><span class="who ${t?"p":""}">${t?`<i style="background:${t.color}"></i>${esc(t.name)}`:"nessuno"}</span></button>`}
+    else h+=`<button class="cell" data-id="${id}" aria-label="${esc(c.n)} per ${lv.v[qi]}"><span class="v">${lv.v[qi]}</span><span class="u">punti</span></button>`;
+  });
+  $("#board").innerHTML=h;
+  }
+  const max=Math.max(2000,...S.teams.map(t=>t.score));
+  if(shown.length!==S.teams.length)shown=S.teams.map(t=>t.score);
+  $("#teams").innerHTML=S.teams.map((t,i)=>`<div class="team ${i===S.turn?"turn":""}" style="--c:${t.color}">${gauge(t.score,max,t.color)}<div style="flex:1"><div class="tname">${esc(t.name)}</div><div class="tscore" data-ts="${i}">${shown[i]}<small>punti</small></div><div class="tturn">${i===S.turn?"▶ TOCCA A VOI":""}</div></div><div class="adj"><button data-adj="${i}" data-d="100">+100</button><button data-adj="${i}" data-d="-100">−100</button></div></div>`).join("");
+  S.teams.forEach((t,i)=>{if(shown[i]!==t.score)countUp(i,shown[i],t.score)});
+  $("#teams").classList.toggle("editing",!!S.edit);
+  $("#bEdit").classList.toggle("on",!!S.edit);
+  $("#bAudio").textContent="Audio: "+(S.sound?"sì":"no");
+}
+function countUp(i,from,to){
+  const el=document.querySelector(`[data-ts="${i}"]`);if(!el)return;
+  if(to>from){const p=document.createElement("div");p.className="plus";p.textContent="+"+(to-from);el.closest(".team").appendChild(p);el.classList.add("bump")}
+  shown[i]=to;const t0=performance.now(),dur=900;
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.firstChild.nodeValue=v;if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+$("#board").addEventListener("click",e=>{const b=e.target.closest(".cell[data-id]");if(b)openQ(b.dataset.id)});
+$("#levels").addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(!b||!S)return;const L=+b.dataset.lv;if(L!==S.level){S.level=L;save();render();showLevel(L,false)}});
+$("#teams").addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(!b)return;snap();S.teams[+b.dataset.adj].score+=+b.dataset.d;save();render()});
+
+/* ---------- livelli ---------- */
+function showLevel(L,afterDone){
+  const lv=LV[L],ang=-120+(lv.bar/12)*240;
+  let ticks="";for(let i=0;i<=12;i++){const t=(-120+i*20-90)*Math.PI/180;ticks+=`<line x1="${100+80*Math.cos(t)}" y1="${100+80*Math.sin(t)}" x2="${100+66*Math.cos(t)}" y2="${100+66*Math.sin(t)}" stroke="#0c2e45" stroke-width="4" stroke-linecap="round"/><text x="${100+52*Math.cos(t)}" y="${106+52*Math.sin(t)}" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="800" font-size="18" fill="#0c2e45">${i%2?"":i}</text>`}
+  const prev=afterDone?LV[L-1].bar:0,a0=-120+(prev/12)*240;
+  $("#lpanel").style.setProperty("--lc",lv.c);
+  $("#lpanel").innerHTML=`<svg class="gauge" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="${lv.c}"/><circle cx="100" cy="100" r="88" fill="#fbfcfd"/>${ticks}<g class="gn" id="gn" style="transform:rotate(${a0}deg)"><path d="M100 100L96 40L100 22L104 40z" fill="#ff4b3a"/></g><circle cx="100" cy="100" r="9" fill="#0c2e45"/><text x="100" y="150" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="800" font-size="20" fill="#0c2e45">bar</text></svg>
+   ${afterDone?`<p class="done">✓ ${LV[L-1].n} completato · la pressione sale!</p>`:""}
+   <h2>${lv.n.toUpperCase()}</h2><h3>${lv.t} · ${lv.bar} bar</h3>
+   <p>${lv.lab?`${lv.d} Ogni circuito vale da ${lv.v[0]} a ${lv.v[lv.v.length-1]} punti${S.time?` e avete ${labSec()} secondi per completarlo`:""}.`:`${lv.d} Le caselle valgono ${lv.v.join(", ")} punti${S.time?` e avete ${S.time+L*10} secondi per rispondere`:""}. Da qualche parte si nasconde una casella che vale doppio.`}</p>
+   <button class="go" id="bLvGo">${afterDone?"Si sale di pressione ▶":"Via! ▶"}</button>`;
+  $("#lov").classList.remove("hide");SND.level();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const g=$("#gn");if(g)g.style.transform=`rotate(${ang}deg)`}));
+  setTimeout(()=>burst(innerWidth/2,innerHeight*.3,70),900);
+}
+function showAllDone(){
+  $("#lpanel").style.setProperty("--lc","#ffcf4a");
+  $("#lpanel").innerHTML=`<p class="done">✓ Tutti i livelli completati · 10 bar raggiunti</p><h2>PRESSIONE MASSIMA!</h2><h3>Resta solo la sfida finale</h3><p>Ogni squadra punta i suoi punti sul ciclo A+/A−. Chi è dietro può ancora vincere.</p><button class="go" id="bLvFinal">Alla sfida finale ▶</button> <button class="go alt" id="bLvStay">Resta sul tabellone</button>`;
+  $("#lov").classList.remove("hide");SND.level();burst(innerWidth/2,innerHeight*.3,120);
+}
+$("#lpanel").addEventListener("click",e=>{
+  if(e.target.id==="bLvGo"){$("#lov").classList.add("hide");render()}
+  if(e.target.id==="bLvStay")$("#lov").classList.add("hide");
+  if(e.target.id==="bLvFinal"){$("#lov").classList.add("hide");openFinal()}
+});
+
+/* ---------- domanda ---------- */
+function openQ(id){
+  if(LV[+id[0]].lab){openLab(id);return}
+  const [L,ci,qi]=id.split("-").map(Number),q=Q[L][ci][qi];
+  cur={id,L,ci,qi,q,team:S.turn,ans:S.turn,mult:S.dbl.includes(id)?2:1,wrong:[],steal:false,done:false,val:LV[L].v[qi]};
+  SND.pick();
+  if(cur.mult===2){
+    $("#splash").innerHTML=`<svg viewBox="0 0 200 90" aria-hidden="true"><g stroke="#fff" stroke-width="5" fill="none"><rect x="30" y="15" width="70" height="60"/><rect x="100" y="15" width="70" height="60"/><path d="M30 45H8M170 45h22" stroke-dasharray="7 6"/></g><path d="M48 70L82 22M118 22l34 48" stroke="#ff4b3a" stroke-width="6"/></svg><h2>MEMORIA BISTABILE</h2><p>Questa casella vale il doppio: ${cur.val*2} punti!</p>`;
+    $("#sov").classList.remove("hide");SND.x2();burst(innerWidth/2,innerHeight*.4,60);
+    setTimeout(()=>{$("#sov").classList.add("hide");showQ()},2600);
+  } else showQ();
+}
+function showQ(){
+  const q=cur.q;
+  $("#qcard").style.setProperty("--lc",LV[cur.L].c);
+  $("#qlv").textContent=LV[cur.L].n;$("#qcat").textContent=CATS[cur.ci].n;
+  $("#qval").textContent=cur.val*cur.mult;$("#qx2").classList.toggle("hide",cur.mult!==2);
+  $("#qtext").textContent=q.q;
+  $("#qfig").classList.toggle("hide",!q.fig);$("#qfig").innerHTML=q.fig?FIG[q.fig]:"";
+  cur.perm=permFor(q);cur.ok=cur.perm.indexOf(q.a);
+  $("#opts").innerHTML=cur.perm.map((k,i)=>`<button class="opt" data-o="${i}"><b>${"ABCD"[i]}</b><span>${esc(q.o[k])}</span></button>`).join("");
+  setWho();$("#qfoot").innerHTML=`<div class="msg" style="color:#36556b">Toccate la risposta scelta dalla squadra.</div>`;
+  const c=$("#qcard");c.classList.remove("shake");c.style.animation="none";void c.offsetWidth;c.style.animation="";
+  $("#qov").classList.remove("hide");
+  startTimer(S.time?S.time+cur.L*10:0);
+}
+/* posizione della risposta giusta: cambia sempre. Mai la stessa lettera due volte di fila, le lettere ruotano in modo uniforme e ogni domanda cambia posizione rispetto alla partita precedente */
+let lastPos=-1,bag=[];
+const PK="pressioneMassimaPos";
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function pmem(){try{return JSON.parse(localStorage.getItem(PK)||"{}")||{}}catch(e){return {}}}
+function permFor(q){
+  const n=q.o.length,m=pmem(),key=cur.id,all=[...Array(n).keys()];
+  if(lastPos<0&&typeof m._last==="number")lastPos=m._last;
+  if(!bag.length)bag=Array.isArray(m._bag)&&m._bag.length?m._bag:shuf([0,1,2,3]);
+  let cand=all.filter(p=>p!==lastPos&&p!==m[key]);
+  if(!cand.length)cand=all.filter(p=>p!==lastPos);
+  if(!cand.length)cand=all;
+  if(!bag.some(p=>cand.includes(p)))bag=shuf([0,1,2,3]);
+  let pos=bag.find(p=>cand.includes(p));
+  if(pos===undefined)pos=cand[Math.floor(Math.random()*cand.length)];else bag.splice(bag.indexOf(pos),1);
+  lastPos=pos;m._last=pos;m[key]=pos;m._bag=bag;
+  try{localStorage.setItem(PK,JSON.stringify(m))}catch(e){}
+  const rest=shuf(all.filter(k=>k!==q.a)),p=[];
+  for(let i=0;i<n;i++)p.push(i===pos?q.a:rest.shift());
+  return p;
+}
+function setWho(){const t=S.teams[cur.ans];$("#qwho").innerHTML=`<i style="background:${t.color};color:${t.color}"></i>${cur.steal?"Ruba: ":"Risponde: "}${esc(t.name)}`}
+function startTimer(sec){
+  stopTimer();tTot=sec;$("#timer").classList.toggle("hide",!sec);$("#tleft").textContent="";
+  if(!sec)return;tEnd=Date.now()+sec*1000;lastTick=-1;
+  tmr=setInterval(()=>{const r=Math.max(0,(tEnd-Date.now())/1000),s=Math.ceil(r);
+    $("#tbar").style.width=(r/tTot*100)+"%";$("#tleft").textContent=s+"″";$("#timer").classList.toggle("low",r<=5);
+    if(s<=5&&s>0&&s!==lastTick){lastTick=s;SND.tick()}
+    if(r<=0){stopTimer();answer(-1)}},100);
+}
+function stopTimer(){if(tmr){clearInterval(tmr);tmr=null}}
+$("#opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b&&!b.disabled)answer(+b.dataset.o)});
+function shake(){const c=$("#qcard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
+function answer(i){
+  if(cur.done)return;stopTimer();
+  const q=cur.q,btns=[...document.querySelectorAll(".opt")];
+  if(i===cur.ok){
+    const pts=cur.steal?Math.round(cur.val*cur.mult/2):cur.val*cur.mult;
+    snap();S.teams[cur.ans].score+=pts;S.used[cur.id]=cur.ans;cur.done=true;
+    btns.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add("yes");else if(!b.classList.contains("no"))b.classList.add("dim")});
+    SND.ok();celebrate(pts,S.teams[cur.ans]);
+    foot(`<span class="ok">Esatto! +${pts} punti a ${esc(S.teams[cur.ans].name)}</span><em>${esc(q.x)}</em>`);
+    return;
+  }
+  if(i>=0){cur.wrong.push(i);btns[i].classList.add("no");btns[i].disabled=true}
+  SND.ko();shake();
+  const others=S.teams.map((t,k)=>k).filter(k=>k!==cur.team);
+  if(!cur.steal&&others.length&&cur.wrong.length<q.o.length-1){
+    btns.forEach(b=>b.disabled=true);
+    $("#qfoot").innerHTML=`<div class="steal"><span class="lab">${i<0?"Tempo scaduto!":"Sbagliato!"} Chi ruba?</span>${others.map(k=>`<button class="sb" style="--c:${S.teams[k].color}" data-st="${k}">${esc(S.teams[k].name)}</button>`).join("")}<button class="big ghost" data-st="-1">Nessuno: mostra la risposta</button></div>`;
+  } else reveal(i<0?"Tempo scaduto.":"Sbagliato.");
+}
+function reveal(why){
+  cur.done=true;snap();S.used[cur.id]=-1;
+  document.querySelectorAll(".opt").forEach((b,k)=>{b.disabled=true;if(k===cur.ok)b.classList.add("yes");else if(!b.classList.contains("no"))b.classList.add("dim")});
+  foot(`<span class="ko">${why} Nessun punto.</span> La risposta giusta è ${"ABCD"[cur.ok]}.<em>${esc(cur.q.x)}</em>`);
+}
+function foot(msg){$("#qfoot").innerHTML=`<div class="msg">${msg}</div><button class="big" id="bCont">Continua ▶</button>`;save()}
+$("#qfoot").addEventListener("click",e=>{
+  const s=e.target.closest("[data-st]");
+  if(s){const k=+s.dataset.st;if(k<0){reveal("Nessuno ruba.");return}
+    cur.steal=true;cur.ans=k;setWho();SND.steal();
+    document.querySelectorAll(".opt").forEach((b,j)=>{if(!cur.wrong.includes(j))b.disabled=false});
+    $("#qfoot").innerHTML=`<div class="msg" style="color:#c0392b">${esc(S.teams[k].name)} prova a rubare: vale ${Math.round(cur.val*cur.mult/2)} punti.</div>`;
+    startTimer(S.time?15:0);return}
+  if(e.target.closest("#bCont"))closeQ();
+});
+function closeQ(){
+  stopTimer();$("#qov").classList.add("hide");$("#cel").classList.add("hide");
+  const L=cur.L;S.turn=(cur.team+1)%S.teams.length;cur=null;save();render();afterTurn(L);
+}
+function afterTurn(L){
+  if(usedIn(L)===nq(L)){
+    const next=LV.findIndex((_,i)=>usedIn(i)<nq(i));
+    if(next<0)setTimeout(showAllDone,300);
+    else if(next!==L){S.level=next;save();render();setTimeout(()=>showLevel(next,next===L+1),300)}
+  }
+}
+
+/* ---------- sfida finale ---------- */
+let F=null;
+function openFinal(){
+  if(!S)return;if(S.final){showEnd();return}
+  F={step:0,bet:S.teams.map(()=>0),res:S.teams.map(()=>null),order:FINAL.map((_,i)=>i).sort(()=>Math.random()-.5)};
+  $("#fov").classList.remove("hide");rFinal();
+}
+const maxBet=t=>Math.max(t.score,500);
+function rFinal(){
+  const p=$("#fpanel");
+  if(F.step===0){
+    p.innerHTML=`<h2>Sfida finale: il ciclo <span>A+/A−</span></h2><p class="lead">Argomento: circuito con Start, finecorsa a0 e a1, 5/2 bistabile. Ogni squadra decide quanto puntare e lo dichiara, poi si scopre la domanda. Chi ha pochi punti può puntare fino a 500.</p>
+    <div class="wgrid">${S.teams.map((t,i)=>`<div class="wcard" style="--c:${t.color}"><div class="tname">${esc(t.name)}</div><div class="wctl"><button data-b="${i}" data-d="-100">−100</button><output>${F.bet[i]}</output><button data-b="${i}" data-d="100">+100</button></div><small>Punteggio ${t.score} · puntata massima ${maxBet(t)}</small></div>`).join("")}</div>
+    <div class="row" style="margin:0"><button class="go" data-f="1">Scopri la domanda</button><button class="go alt" data-f="x">Torna al tabellone</button></div>`;
+  } else if(F.step===1){
+    p.innerHTML=`<div class="row" style="margin:0"><h2>Mettete in ordine le fasi del ciclo</h2><span class="ftimer" id="ft"></span></div><p class="lead">Ogni squadra scrive su un foglio la sequenza di lettere, dalla prima all'ultima fase.</p>
+    <div class="fsteps">${F.order.map((k,j)=>`<div class="fstep"><b>${"ABCDEF"[j]}</b>${esc(FINAL[k])}</div>`).join("")}</div>
+    <div class="row" style="margin:0"><button class="go" data-f="2">Mostra la soluzione</button></div>`;
+    let s=90;const tick=()=>{const el=$("#ft");if(!el||F.step!==1){clearInterval(F.t);return}el.textContent=s+"″";if(s<=5&&s>0)SND.tick();if(s--<=0){clearInterval(F.t);el.textContent="Tempo!";SND.ko()}};
+    clearInterval(F.t);F.t=setInterval(tick,1000);tick();
+  } else {
+    const sol=FINAL.map((_,k)=>"ABCDEF"[F.order.indexOf(k)]).join(" ");
+    p.innerHTML=`<h2>Soluzione</h2><div class="answer">${sol}</div><p class="lead">Start (con a0 azionato) → la 5/2 commuta → A+ → a1 → A− → stelo fermo in a0.</p>
+    <div class="wgrid">${S.teams.map((t,i)=>`<div class="wcard" style="--c:${t.color}"><div class="tname">${esc(t.name)}</div><small>Puntata ${F.bet[i]}</small><div class="judge"><button class="ok ${F.res[i]===true?"on":""}" data-j="${i}" data-v="1">✓ Giusta</button><button class="ko ${F.res[i]===false?"on":""}" data-j="${i}" data-v="0">✗ Sbagliata</button></div></div>`).join("")}</div>
+    <div class="row" style="margin:0"><button class="go" data-f="end">Proclama i vincitori</button></div>`;
+  }
+}
+$("#fpanel").addEventListener("click",e=>{
+  const b=e.target.closest("[data-b]");
+  if(b){const i=+b.dataset.b;F.bet[i]=Math.max(0,Math.min(maxBet(S.teams[i]),F.bet[i]+(+b.dataset.d)));b.parentNode.querySelector("output").textContent=F.bet[i];return}
+  const j=e.target.closest("[data-j]");
+  if(j){F.res[+j.dataset.j]=j.dataset.v==="1";rFinal();return}
+  const f=e.target.closest("[data-f]");if(!f)return;
+  const v=f.dataset.f;
+  if(v==="x"){clearInterval(F.t);$("#fov").classList.add("hide");return}
+  if(v==="1"){F.step=1;SND.x2();rFinal()}
+  else if(v==="2"){F.step=2;clearInterval(F.t);SND.pick();rFinal()}
+  else if(v==="end"){
+    if(F.res.some(r=>r===null)){toast("Segnate ✓ o ✗ per ogni squadra");return}
+    snap();S.teams.forEach((t,i)=>{t.score+=F.res[i]?F.bet[i]:-F.bet[i]});S.final=true;save();
+    $("#fov").classList.add("hide");render();showEnd();
+  }
+});
+
+/* ---------- premiazione ---------- */
+const TROPHY=c=>`<svg class="trophy" viewBox="0 0 160 190" aria-hidden="true"><defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".35" stop-color="#ffe9a0"/><stop offset=".6" stop-color="#ffcf4a"/><stop offset="1" stop-color="#a87400"/></linearGradient></defs>
+ <path d="M38 30H12q0 46 34 52M122 30h26q0 46-34 52" fill="none" stroke="url(#gd)" stroke-width="9"/>
+ <path d="M34 14h92v40q0 46-46 54-46-8-46-54z" fill="url(#gd)" stroke="#8a6000" stroke-width="3"/>
+ <path d="M80 34l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#fff6d0"/>
+ <rect x="70" y="106" width="20" height="30" fill="url(#gd)"/><rect x="44" y="134" width="72" height="16" rx="4" fill="url(#gd)" stroke="#8a6000" stroke-width="2"/>
+ <rect x="34" y="150" width="92" height="30" rx="5" fill="#1b2b38"/><rect x="34" y="158" width="92" height="12" fill="${c}"/></svg>`;
+let fwT=0;
+function showEnd(){
+  const r=S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.score-a.score);
+  const ties=r.filter(t=>t.score===r[0].score);
+  const order=[r[1],r[0],r[2]].filter(Boolean),hts=["28vh","18vh","11vh"],dl=[".2s",".9s","1.5s"];
+  const title=ties.length>1?`Pari merito: ${ties.map(t=>esc(t.name)).join(" e ")}!`:`Vince ${esc(r[0].name)}!`;
+  const sub=`${r[0].score} punti · Pressione massima raggiunta`;
+  $("#epanel").innerHTML=`<div class="sus">E la pressione massima<br>la raggiunge…<small>rullo di tamburi</small></div>
+  <div class="win" id="win">${TROPHY(r[0].color)}<h2>${title}</h2><div class="sub">${sub}</div>
+  <div class="podium">${order.map(t=>{const pos=r.indexOf(t);return `<div class="pod" style="--c:${t.color};--d:${[dl[2],dl[1],dl[0]][pos]}"><div class="n">${esc(t.name)}</div><div class="s">${t.score}</div><div class="bar" style="height:${hts[pos]}">${pos+1}°</div></div>`}).join("")}</div>
+  ${r.length>3?`<div class="others">${r.slice(3).map((t,k)=>`<span>${k+4}° ${esc(t.name)} · ${t.score}</span>`).join("")}</div>`:""}
+  <div class="ebtn"><button class="go alt" id="bBack">Torna al tabellone</button><button class="go" id="bAgain">Nuova partita</button></div></div>`;
+  $("#eov").classList.remove("hide");SND.roll();
+  clearTimeout(fwT);clearInterval(showEnd.iv);
+  fwT=setTimeout(()=>{
+    $("#win").classList.add("go2");$(".sus").remove();
+    setTimeout(()=>{SND.fan();rain(260)},2500);
+    let n=0;showEnd.iv=setInterval(()=>{firework();if(++n>22)clearInterval(showEnd.iv)},420);
+  },2700);
+}
+$("#epanel").addEventListener("click",e=>{
+  if(e.target.id==="bBack"){clearInterval(showEnd.iv);$("#eov").classList.add("hide")}
+  if(e.target.id==="bAgain"){clearInterval(showEnd.iv);$("#eov").classList.add("hide");newGame(true)}
+});
+
+/* ---------- particelle: coriandoli e fuochi ---------- */
+let parts=[],raf=0;const PC=["#ff4b3a","#5cc8ff","#ffcf4a","#27c07a","#ffffff","#ff8ad0"];
+function sizeFx(){const c=$("#fx");c.width=innerWidth;c.height=innerHeight}
+function burst(x,y,n){sizeFx();for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=Math.random()*12+4;parts.push({k:"c",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,r:Math.random()*9+6,c:PC[i%6],a:Math.random()*6,l:1,d:.006})}go()}
+function rain(n){sizeFx();for(let i=0;i<n;i++)parts.push({k:"c",x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*3,vy:Math.random()*3+2,r:Math.random()*9+6,c:PC[i%6],a:Math.random()*6,l:1,d:.002});go()}
+function firework(){sizeFx();const x=innerWidth*(Math.random()<.5?.06+Math.random()*.22:.72+Math.random()*.22),y=innerHeight*(.12+Math.random()*.4),c=PC[Math.floor(Math.random()*6)],n=90;
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,s=Math.random()*2.5+5.5;parts.push({k:"f",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:4.6,c,l:1,d:.014+Math.random()*.01})}SND.pop();go()}
+function go(){if(!raf)raf=requestAnimationFrame(loop)}
+function loop(){
+  const c=$("#fx"),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
+  parts=parts.filter(p=>p.y<c.height+40&&p.l>0);
+  for(const p of parts){
+    if(p.k==="f"){p.vx*=.96;p.vy=p.vy*.96+.07;p.x+=p.vx;p.y+=p.vy;p.l-=p.d;g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}
+    else{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.15;p.l-=p.d;g.globalAlpha=Math.min(1,p.l*3);g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);g.restore()}
+  }
+  g.globalAlpha=1;raf=parts.length?requestAnimationFrame(loop):0;
+}
+
+/* ---------- banco prova: simboli ---------- */
+const K="#0d2233";
+const AH='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0d2233"/></marker></defs>';
+const ln=(x1,y1,x2,y2,w)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${K}" stroke-width="${w||3}" fill="none"/>`;
+const arw=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${K}" stroke-width="2.5" marker-end="url(#ah)"/>`;
+const tb2=(x,y)=>`<path d="M${x} ${y}v-10M${x-6} ${y-10}h12" stroke="${K}" stroke-width="2.5" fill="none"/>`;
+const exh=(x,y)=>`<path d="M${x} ${y}l-7 11h14z" fill="#fff" stroke="${K}" stroke-width="2"/>`;
+const txt=(x,y,t,sz,anc,col)=>`<text x="${x}" y="${y}" font-family="Barlow Condensed,Arial Narrow,Arial,sans-serif" font-weight="800" font-size="${sz||18}" fill="${col||K}" text-anchor="${anc||"middle"}">${t}</text>`;
+const src=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M${x-7} ${y+5}L${x+7} ${y+5}L${x} ${y-7}z" fill="${K}"/>`;
+function pipe(pts,on,t){const d="M"+pts.map(p=>p.join(" ")).join("L");return `<path d="${d}" class="pp"/>`+(on?`<path d="${d}" class="pa"/><path d="${d}" class="pf" style="stroke-dashoffset:${(-(t*70)%40).toFixed(1)}"/>`:"")}
+/* valvola 3/2 monostabile: o={na,pressed,act:"btn"|"roller",label}; porte fisse 2(ox+80,oy) 1(ox+70,oy+70) 3(ox+90,oy+70) */
+function v32(ox,oy,o){
+  const sh=o.pressed?40:0,y1=oy+15,y2=oy+55,L=ox+20+sh,R=ox+60+sh,mid=oy+35;
+  let g=`<rect x="${L}" y="${y1}" width="40" height="40" fill="#fff" stroke="${K}" stroke-width="3"/><rect x="${R}" y="${y1}" width="40" height="40" fill="#fff" stroke="${K}" stroke-width="3"/>`;
+  g+=o.na?arw(R+10,y2-2,R+20,y1+4)+tb2(R+30,y2):tb2(R+10,y2)+arw(R+20,y1+2,R+30,y2-4);
+  g+=o.na?tb2(L+10,y2)+arw(L+20,y1+2,L+30,y2-4):arw(L+10,y2-2,L+20,y1+4)+tb2(L+30,y2);
+  if(o.act==="roller")g+=ln(L,mid,L-10,mid)+`<circle cx="${L-17}" cy="${mid}" r="7" fill="${o.pressed?"#ffcf4a":"#fff"}" stroke="${K}" stroke-width="3"/>`;
+  else g+=ln(L,mid,L-12,mid)+ln(L-12,mid-8,L-12,mid+8)+`<path d="M${L-14} ${mid-9}a8 9 0 0 0 0 18z" fill="${o.pressed?"#ffcf4a":"#fff"}" stroke="${K}" stroke-width="3"/>`;
+  g+=`<path d="${spring(R+40,ox+150,mid,8)}" stroke="${K}" stroke-width="2.5" fill="none"/>`+ln(ox+150,mid-12,ox+150,mid+12);
+  g+=ln(ox+80,oy,ox+80,y1)+ln(ox+70,y2,ox+70,oy+70)+ln(ox+90,y2,ox+90,oy+70)+exh(ox+90,oy+70);
+  if(o.label)g+=txt(ox+14,oy+8,o.label,21,"start");
+  return g;
+}
+/* valvola 5/2: o={bist,pos}; pos 0 = 1→2, 4→5; pos 1 = 1→4, 2→3. Porte 4(ox+115,oy) 2(ox+145,oy) 5,1,3 (ox+110/130/150, oy+80); pilotaggi 14 (ox,oy+40) e 12 (ox+260,oy+40) */
+function v52(ox,oy,o){
+  const sh=o.pos?60:0,y1=oy+15,y2=oy+65,L=ox+40+sh,R=ox+100+sh,mid=oy+40;
+  let g=`<rect x="${L}" y="${y1}" width="60" height="50" fill="#fff" stroke="${K}" stroke-width="3"/><rect x="${R}" y="${y1}" width="60" height="50" fill="#fff" stroke="${K}" stroke-width="3"/>`;
+  g+=arw(R+30,y2-2,R+45,y1+4)+arw(R+15,y1+2,R+10,y2-4)+tb2(R+50,y2);
+  g+=arw(L+30,y2-2,L+15,y1+4)+arw(L+45,y1+2,L+50,y2-4)+tb2(L+10,y2);
+  g+=`<path d="M${ox} ${mid}H${L-12}" stroke="${K}" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/><path d="M${L-13} ${mid-7}L${L} ${mid}L${L-13} ${mid+7}z" fill="${K}"/>`+txt(ox+4,mid-9,"14",17,"start");
+  if(o.bist)g+=`<path d="M${ox+260} ${mid}H${R+72}" stroke="${K}" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/><path d="M${R+73} ${mid-7}L${R+60} ${mid}L${R+73} ${mid+7}z" fill="${K}"/>`+txt(ox+256,mid-9,"12",17,"end");
+  else g+=`<path d="${spring(R+60,ox+250,mid,10)}" stroke="${K}" stroke-width="2.5" fill="none"/>`+ln(ox+250,mid-14,ox+250,mid+14);
+  g+=ln(ox+115,oy,ox+115,y1)+ln(ox+145,oy,ox+145,y1)+[110,130,150].map(x=>ln(ox+x,y2,ox+x,oy+80)).join("")+exh(ox+110,oy+80)+exh(ox+150,oy+80);
+  g+=txt(ox+109,oy+11,"4",15,"end")+txt(ox+151,oy+11,"2",15,"start");
+  return g;
+}
+/* valvola a due pressioni / selettrice: ingressi (ox,oy+26) e (ox+100,oy+26), uscita (ox+50,oy) */
+const andor=(ox,oy,k)=>`<rect x="${ox+20}" y="${oy+12}" width="60" height="28" rx="4" fill="#fff" stroke="${K}" stroke-width="3"/>`+ln(ox,oy+26,ox+20,oy+26)+ln(ox+80,oy+26,ox+100,oy+26)+ln(ox+50,oy,ox+50,oy+12)+txt(ox+50,oy+33,k==="and"?"&amp;":"≥1",20);
+/* cilindro: porte (ox+30,oy+65) e (ox+165,oy+65); punta dello stelo a ox+212+140·rod */
+function cyl(ox,oy,o){
+  const px=ox+22+o.rod*140;
+  let g=`<rect x="${ox+10}" y="${oy+10}" width="170" height="40" fill="#fff" stroke="${K}" stroke-width="3"/>`;
+  if(!o.de)g+=`<path d="${spring(px+10,ox+178,oy+30,13)}" stroke="${K}" stroke-width="2" fill="none"/>`;
+  g+=`<rect x="${px+8}" y="${oy+25}" width="182" height="10" fill="#c9d6de" stroke="${K}" stroke-width="2"/><rect x="${px}" y="${oy+12}" width="9" height="36" fill="${K}"/>`;
+  g+=ln(ox+30,oy+50,ox+30,oy+65);if(o.de)g+=ln(ox+165,oy+50,ox+165,oy+65);
+  return g;
+}
+const COMP={
+  v32nc:{n:"Valvola 3/2 NC a pulsante",vb:[-8,-4,168,90],d:(x,y)=>v32(x,y,{act:"btn"})},
+  v32na:{n:"Valvola 3/2 NA a pulsante",vb:[-8,-4,168,90],d:(x,y)=>v32(x,y,{act:"btn",na:true})},
+  v52m:{n:"Valvola 5/2 monostabile",vb:[-4,-8,270,100],d:(x,y)=>v52(x,y,{})},
+  v52b:{n:"Valvola 5/2 bistabile",vb:[-4,-8,270,100],d:(x,y)=>v52(x,y,{bist:true})},
+  and:{n:"Valvola a due pressioni (AND)",vb:[-4,-4,108,48],d:(x,y)=>andor(x,y,"and")},
+  or:{n:"Valvola selettrice (OR)",vb:[-4,-4,108,48],d:(x,y)=>andor(x,y,"or")},
+  cylSE:{n:"Cilindro a semplice effetto",vb:[2,2,216,68],d:(x,y)=>cyl(x,y,{rod:0})},
+  cylDE:{n:"Cilindro a doppio effetto",vb:[2,2,216,68],d:(x,y)=>cyl(x,y,{de:true,rod:0})}
+};
+const icon=k=>{const c=COMP[k];return `<svg viewBox="${c.vb.join(" ")}" aria-hidden="true">${AH}${c.d(0,0)}</svg>`};
+function staticIn(k,sl){const c=COMP[k],[vx,vy,vw,vh]=c.vb,s=Math.min(sl.w/vw,sl.h/vh,1);return `<g transform="translate(${(sl.x+(sl.w-vw*s)/2-vx*s).toFixed(1)} ${(sl.y+(sl.h-vh*s)/2-vy*s).toFixed(1)}) scale(${s.toFixed(3)})">${c.d(0,0)}</g>`}
+function mv(st,plus,minus,dt,se){const v=.75*dt;if(se)st.rod+=plus?v:-v;else if(plus&&!minus)st.rod+=v;else if(minus&&!plus)st.rod-=v;st.rod=Math.max(0,Math.min(1,st.rod))}
+const yel=(x,y,on,lab)=>`<circle cx="${x}" cy="${y}" r="7" fill="${on?"#ffcf4a":"#fff"}" stroke="${K}" stroke-width="2.5"/>`+txt(x,y+24,lab,17);
+
+/* ---------- banco prova: i circuiti ---------- */
+function logicC(acc,t,d,v,pal,ok,wrong){return {t,d,v,acc,pal,ok,wrong,vb:"25 20 760 545",ctl:[["a","Pulsante A"],["b","Pulsante B"]],
+  slot:{x:174,y:284,w:112,h:52},
+  live:{and:()=>andor(180,290,"and"),or:()=>andor(180,290,"or")},
+  run(st,dt,pl){const a=!!st.in.a,b=!!st.in.b,s=pl==="and"?a&&b:pl==="or"?a||b:false;st.pos=s?1:0;mv(st,st.pos===1,st.pos===0,dt);return{sA:1,sB:1,sP:1,a,b,s,l4:st.pos===1,l2:st.pos===0}},
+  draw(st,r,tm,slot){return pipe([[110,527],[110,460]],r.sA,tm)+pipe([[370,527],[370,460]],r.sB,tm)+pipe([[510,337],[510,270]],r.sP,tm)
+    +pipe([[120,390],[120,316],[180,316]],r.a,tm)+pipe([[380,390],[380,316],[280,316]],r.b,tm)+pipe([[230,290],[230,230],[380,230]],r.s,tm)
+    +pipe([[495,190],[495,140],[450,140],[450,95]],r.l4,tm)+pipe([[525,190],[525,160],[585,160],[585,95]],r.l2,tm)
+    +src(110,540)+src(370,540)+src(510,350)+cyl(420,30,{de:true,rod:st.rod})+v52(380,190,{pos:st.pos})
+    +v32(40,390,{act:"btn",pressed:st.in.a,label:"A"})+v32(300,390,{act:"btn",pressed:st.in.b,label:"B"})+slot}}}
+const LAB=[
+ {t:"Comando diretto",vb:"250 30 450 415",v:500,acc:"v32nc",pal:["v52m","v32na","v32nc","or"],ctl:[["b","Pulsante"]],
+  d:"Premendo il pulsante lo stelo del cilindro a semplice effetto deve uscire; a riposo deve stare dentro. Quale valvola manca?",
+  ok:"La 3/2 NC a pulsante: premuta collega 1 con 2 e lo stelo esce; rilasciata, 2 va in scarico su 3 e la molla del cilindro fa rientrare lo stelo.",
+  wrong:{v32na:"Con la 3/2 NA il cilindro è in pressione a riposo: lo stelo sta fuori e rientra solo premendo. Provate il pulsante.",v52m:"La 5/2 ha due uscite: serve per un cilindro a doppio effetto, qui c'è un solo attacco.",or:"La valvola selettrice non è un comando: senza pulsante il segnale non arriva mai."},
+  slot:{x:272,y:256,w:168,h:90},
+  live:{v32nc:st=>v32(280,260,{act:"btn",pressed:st.in.b,label:"Pulsante"}),v32na:st=>v32(280,260,{act:"btn",na:true,pressed:st.in.b,label:"Pulsante"})},
+  run(st,dt,pl){const out=pl==="v32nc"?!!st.in.b:pl==="v32na"?!st.in.b:false;mv(st,out,false,dt,true);return{sP:1,out}},
+  draw(st,r,tm,slot){return pipe([[350,407],[350,330]],r.sP,tm)+pipe([[360,260],[360,115]],r.out,tm)+src(350,420)+cyl(330,50,{rod:st.rod})+slot}},
+ {t:"Comando indiretto",vb:"130 30 660 470",v:600,acc:"cylDE",pal:["cylSE","and","cylDE","v32nc"],ctl:[["b","Start"]],
+  d:"Lo Start pilota la 5/2 monostabile, che deve far uscire e rientrare lo stelo con l'aria compressa. Quale attuatore manca?",
+  ok:"Il cilindro a doppio effetto ha due attacchi: l'uscita 4 della 5/2 lo fa uscire, l'uscita 2 lo fa rientrare.",
+  wrong:{cylSE:"Il semplice effetto ha un solo attacco: l'uscita 2 della 5/2 resta senza utilizzo e il rientro lo fa solo la molla.",and:"La valvola a due pressioni è un componente logico, non un attuatore: non muove nulla.",v32nc:"Una valvola non è un attuatore: alle uscite della 5/2 va collegato un cilindro."},
+  slot:{x:420,y:40,w:220,h:72},
+  live:{cylDE:st=>cyl(420,40,{de:true,rod:st.rod}),cylSE:st=>cyl(420,40,{rod:st.rod})},
+  run(st,dt,pl){const pil=!!st.in.b;st.pos=pil?1:0;if(pl==="cylDE")mv(st,st.pos===1,st.pos===0,dt);else if(pl==="cylSE")mv(st,st.pos===1,false,dt,true);return{sP:1,sS:1,pil,l4:st.pos===1,l2:st.pos===0}},
+  draw(st,r,tm,slot){return pipe([[220,467],[220,400]],r.sS,tm)+pipe([[230,330],[230,260],[380,260]],r.pil,tm)+pipe([[510,377],[510,300]],r.sP,tm)
+    +pipe([[495,220],[495,160],[450,160],[450,105]],r.l4,tm)+pipe([[525,220],[525,180],[585,180],[585,105]],r.l2,tm)
+    +src(220,480)+src(510,390)+v52(380,220,{pos:st.pos})+v32(150,330,{act:"btn",pressed:st.in.b,label:"Start"})+slot}},
+ logicC("and","Funzione AND",
+  "Lo stelo deve uscire solo se si premono insieme A e B. Quale valvola logica manca?",700,["or","and","v32na","v52b"],
+  "La valvola a due pressioni dà aria in uscita solo se arrivano tutti e due i segnali.",
+  {or:"Con la valvola selettrice basta un solo pulsante: è una OR, non una AND. Provate a premere solo A.",v32na:"La 3/2 NA è una NOT: non combina i due segnali A e B.",v52b:"La 5/2 bistabile è una valvola di potenza e memoria, non una porta logica a due ingressi."}),
+ logicC("or","Funzione OR",
+  "Lo stelo deve uscire premendo A oppure B. Quale valvola logica manca?",800,["and","cylSE","or","v32na"],
+  "La valvola selettrice fa passare il segnale da qualunque ingresso e impedisce che vada in scarico dal pulsante non premuto.",
+  {and:"Con la valvola a due pressioni servono tutti e due i pulsanti: è una AND. Provate a premere solo A.",cylSE:"Un cilindro non è un componente logico: i segnali di A e B non arrivano al pilotaggio.",v32na:"La 3/2 NA è una NOT: non unisce i due segnali."}),
+ {t:"Ciclo A+/A−",vb:"5 -8 840 573",v:1000,acc:"v52b",pal:["v52m","v32nc","v52b","and"],ctl:[["s","Start"]],
+  d:"Con Start lo stelo esce, tocca il finecorsa a1 e rientra da solo fino ad a0. Quale valvola di potenza manca?",
+  ok:"La 5/2 bistabile fa da memoria: il segnale da a0 sul pilotaggio 14 la fa commutare e lo stelo esce; a1 sul pilotaggio 12 la riporta indietro e lo stelo rientra. Provate a lasciare Start premuto: il ciclo si ripete!",
+  wrong:{v52m:"La 5/2 monostabile torna indietro appena a0 si libera: lo stelo non arriva in fondo. Qui serve la memoria della bistabile.",v32nc:"Una 3/2 ha una sola uscita: non può comandare le due camere del doppio effetto.",and:"La valvola a due pressioni non comanda il cilindro: serve una valvola di potenza con due uscite."},
+  slot:{x:356,y:182,w:270,h:100},
+  live:{v52b:st=>v52(360,190,{bist:true,pos:st.pos}),v52m:st=>v52(360,190,{pos:st.pos})},
+  run(st,dt,pl){const a0=st.rod<=.005,a1=st.rod>=.995,s=!!st.in.s,p14=s&&a0,p12=a1,has=pl==="v52b"||pl==="v52m";
+    if(pl==="v52b"){if(p14&&!p12)st.pos=1;else if(p12&&!p14)st.pos=0}else if(pl==="v52m")st.pos=p14?1:0;
+    if(has)mv(st,st.pos===1,st.pos===0,dt);return{sS:1,sP:1,sA:1,s,p14,p12,l4:has&&st.pos===1,l2:has&&st.pos===0}},
+  draw(st,r,tm,slot){const a0=st.rod<=.005,a1=st.rod>=.995;
+    return pipe([[90,532],[90,470]],r.sS,tm)+pipe([[100,400],[100,380],[240,380],[240,360]],r.s,tm)+pipe([[250,290],[250,230],[360,230]],r.p14,tm)
+    +pipe([[750,427],[750,360]],r.sA,tm)+pipe([[760,290],[760,230],[620,230]],r.p12,tm)+pipe([[490,337],[490,270]],r.sP,tm)
+    +pipe([[475,190],[475,140],[430,140],[430,95]],r.l4,tm)+pipe([[505,190],[505,160],[565,160],[565,95]],r.l2,tm)
+    +src(90,545)+src(750,440)+src(490,350)+cyl(400,30,{de:true,rod:st.rod})+yel(612,24,a0,"")+txt(612,8,"a0",17)+yel(752,24,a1,"")+txt(752,8,"a1",17)
+    +v32(20,400,{act:"btn",pressed:st.in.s,label:"Start"})+v32(170,290,{act:"roller",pressed:a0,label:"a0"})+v32(680,290,{act:"roller",pressed:a1,label:"a1"})+slot}}
+];
+
+/* ---------- banco prova: gioco ---------- */
+let LB=null,lraf=0,ltm=null,DG=null;
+const freshSt=()=>({in:{},rod:0,pos:0});
+function openLab(id){
+  const [L,ci]=id.split("-").map(Number),c=LAB[ci];
+  LB={id,L,ci,c,team:S.turn,ans:S.turn,steal:false,tried:[],placed:null,sel:null,live:false,done:false,st:freshSt(),val:c.v};
+  SND.pick();
+  $("#lab").style.setProperty("--lc",LV[L].c);
+  $("#lbLv").textContent=LV[L].n;$("#lbT").textContent=`Circuito ${ci+1} · ${c.t}`;$("#lbV").textContent=c.v;$("#lbD").textContent=c.d;$("#lbSvg").setAttribute("viewBox",c.vb);
+  lbWho();renderPal();renderCtl();
+  $("#lbFoot").innerHTML=`<div class="msg" style="color:#36556b">Trascinate un componente dalla colonna di sinistra nel riquadro tratteggiato (oppure toccate il componente e poi il riquadro), poi premete «Prova il circuito».</div>`;
+  $("#lov2").classList.remove("hide");
+  lbTimer(labSec());
+  if(!lraf){let last=performance.now();const fr=now=>{if(!LB){lraf=0;return}const dt=Math.min(.05,(now-last)/1000);last=now;drawLab(dt,now/1000);lraf=requestAnimationFrame(fr)};lraf=requestAnimationFrame(fr)}
+}
+function drawLab(dt,tm){
+  const c=LB.c,st=LB.st,sl=c.slot;let r;
+  if(LB.live)r=c.run(st,dt,LB.placed);else r={sP:1,sS:1,sA:1,sB:1};
+  let slot="";
+  if(LB.placed&&c.live[LB.placed])slot=c.live[LB.placed](st);else if(LB.placed)slot=staticIn(LB.placed,sl);
+  if(!LB.live)slot+=`<g class="slot ${LB.placed?"full":""} ${LB.sel?"hot":""}"><rect x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" rx="12"/>${LB.placed?"":txt(sl.x+sl.w/2,sl.y+sl.h/2+15,"?",44,"middle","#13a88e")}</g>`;
+  $("#lbSvg").innerHTML=AH+c.draw(st,r,tm,slot)+`<rect id="slotHit" x="${sl.x}" y="${sl.y}" width="${sl.w}" height="${sl.h}" fill="transparent"/>`;
+}
+function lbWho(){const t=S.teams[LB.ans];$("#lbWho").innerHTML=`<i style="background:${t.color};color:${t.color}"></i>${LB.steal?"Ruba: ":"Lavora: "}${esc(t.name)}`}
+function renderPal(){$("#pal").innerHTML=`<p class="palh">Componenti</p>`+LB.c.pal.map(k=>`<button class="pc ${LB.sel===k?"sel":""} ${LB.tried.includes(k)?"tried":""}" data-k="${k}">${icon(k)}<span>${COMP[k].n}</span></button>`).join("")}
+function renderCtl(){
+  const c=LB.c,st=LB.st;
+  let h=c.ctl.map(([k,l])=>`<button class="ctl ${st.in[k]?"on":""}" data-in="${k}" ${LB.live?"":"disabled"}>${l}</button>`).join("");
+  if(LB.live)h+=`<button class="ctl" data-reset="1">↺ Ricomincia</button><span class="ctlhint">Toccate un pulsante per premerlo, toccatelo di nuovo per rilasciarlo.</span>`;
+  else h+=`<button class="big" id="bTest" ${LB.placed?"":"disabled"}>Prova il circuito ▶</button>${LB.placed?`<button class="ctl" data-rm="1">Togli</button>`:""}<span class="ctlhint">I pulsanti si attivano dopo la prova.</span>`;
+  $("#lbCtl").innerHTML=h;
+}
+function overSlot(x,y){const h=document.getElementById("slotHit");if(!h)return false;const b=h.getBoundingClientRect(),m=40;return x>b.left-m&&x<b.right+m&&y>b.top-m&&y<b.bottom+m}
+function place(k){if(!LB||LB.live||LB.done)return;LB.placed=k;LB.sel=null;tone(520,.08,"triangle",.15);hiss(.15,.12);renderPal();renderCtl()}
+$("#pal").addEventListener("pointerdown",e=>{const b=e.target.closest(".pc");if(!b||!LB||LB.live||LB.done)return;e.preventDefault();DG={k:b.dataset.k,x:e.clientX,y:e.clientY,m:false,g:null}});
+addEventListener("pointermove",e=>{if(!DG)return;
+  if(!DG.m&&Math.hypot(e.clientX-DG.x,e.clientY-DG.y)>10){DG.m=true;DG.g=document.createElement("div");DG.g.className="dghost";DG.g.innerHTML=icon(DG.k);document.body.appendChild(DG.g);LB.sel=DG.k;renderPal()}
+  if(DG.m){DG.g.style.left=e.clientX+"px";DG.g.style.top=e.clientY+"px";DG.g.classList.toggle("ok",overSlot(e.clientX,e.clientY))}});
+function endDrag(e,cancel){if(!DG)return;const d=DG;DG=null;if(d.g)d.g.remove();if(!LB)return;
+  if(d.m){if(!cancel&&overSlot(e.clientX,e.clientY))place(d.k);else{LB.sel=null;renderPal()}}
+  else if(!cancel){LB.sel=LB.sel===d.k?null:d.k;renderPal()}}
+addEventListener("pointerup",e=>endDrag(e,false));addEventListener("pointercancel",e=>endDrag(e,true));
+$("#lbSvg").addEventListener("click",e=>{if(LB&&LB.sel&&!LB.live&&!LB.done&&overSlot(e.clientX,e.clientY))place(LB.sel)});
+$("#lbCtl").addEventListener("click",e=>{if(!LB)return;const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.in){LB.st.in[b.dataset.in]=!LB.st.in[b.dataset.in];tone(LB.st.in[b.dataset.in]?600:400,.07,"triangle",.15);hiss(.12,.1);renderCtl()}
+  else if(b.dataset.reset){LB.st=freshSt();renderCtl()}
+  else if(b.dataset.rm){LB.placed=null;renderPal();renderCtl()}
+  else if(b.id==="bTest")labTest();});
+function labTest(){
+  if(!LB||!LB.placed||LB.live||LB.done)return;
+  lbStop();LB.live=true;LB.st=freshSt();const c=LB.c;
+  if(LB.placed===c.acc){
+    const pts=LB.steal?Math.round(LB.val/2):LB.val;
+    snap();S.teams[LB.ans].score+=pts;S.used[LB.id]=LB.ans;LB.done=true;save();render();
+    SND.ok();celebrate(pts,S.teams[LB.ans]);
+    lbFoot(`<span class="ok">Il circuito funziona! +${pts} punti a ${esc(S.teams[LB.ans].name)}</span><em>${esc(c.ok)}</em>`);
+  }else{
+    LB.tried.push(LB.placed);SND.ko();const l=$("#lab");l.classList.remove("shake");void l.offsetWidth;l.classList.add("shake");
+    lbWrong(`<span class="ko">Il circuito non funziona.</span> ${esc(c.wrong[LB.placed]||"Questo componente non fa funzionare il circuito.")}`);
+  }
+  renderPal();renderCtl();
+}
+function lbWrong(msg){
+  const others=S.teams.map((t,k)=>k).filter(k=>k!==LB.team);
+  if(!LB.steal&&others.length)$("#lbFoot").innerHTML=`<div class="msg">${msg}</div><div class="steal"><span class="lab">Chi ruba?</span>${others.map(k=>`<button class="sb" style="--c:${S.teams[k].color}" data-lst="${k}">${esc(S.teams[k].name)}</button>`).join("")}<button class="big ghost" data-lst="-1">Nessuno: soluzione</button></div>`;
+  else labReveal(msg);
+}
+function labReveal(msg){
+  snap();S.used[LB.id]=-1;LB.done=true;LB.placed=LB.c.acc;LB.live=true;LB.st=freshSt();save();render();
+  lbFoot(`${msg} <b>Soluzione: ${esc(COMP[LB.c.acc].n)}.</b><em>${esc(LB.c.ok)}</em>`);renderPal();renderCtl();
+}
+function lbFoot(m){$("#lbFoot").innerHTML=`<div class="msg">${m}</div><button class="big" id="bLabCont">Continua ▶</button>`}
+$("#lbFoot").addEventListener("click",e=>{if(!LB)return;
+  const s=e.target.closest("[data-lst]");
+  if(s){const k=+s.dataset.lst;if(k<0){labReveal(`<span class="ko">Nessuno ruba.</span>`);return}
+    LB.steal=true;LB.ans=k;LB.placed=null;LB.live=false;LB.st=freshSt();lbWho();SND.steal();renderPal();renderCtl();
+    $("#lbFoot").innerHTML=`<div class="msg" style="color:#c0392b">${esc(S.teams[k].name)} prova a rubare: vale ${Math.round(LB.val/2)} punti. Scegliete un altro componente e provate il circuito.</div>`;
+    lbTimer(S.time?45:0);return}
+  if(e.target.closest("#bLabCont"))closeLab();});
+function lbTimer(sec){lbStop();const tw=$("#lbTimer"),tb=$("#lbBar"),tl=$("#lbLeft");tw.classList.toggle("hide",!sec);tl.textContent="";if(!sec)return;
+  const end=Date.now()+sec*1000;let lt=-1;
+  ltm=setInterval(()=>{const r=Math.max(0,(end-Date.now())/1000),s=Math.ceil(r);tb.style.width=(r/sec*100)+"%";tl.textContent=s+"″";tw.classList.toggle("low",r<=5);
+    if(s<=5&&s>0&&s!==lt){lt=s;SND.tick()}if(r<=0){lbStop();labTimeout()}},100)}
+function lbStop(){if(ltm){clearInterval(ltm);ltm=null}}
+function labTimeout(){if(!LB||LB.live||LB.done)return;if(LB.placed){labTest();return}SND.ko();lbWrong(`<span class="ko">Tempo scaduto!</span>`)}
+function closeLab(){lbStop();$("#lov2").classList.add("hide");$("#cel").classList.add("hide");const L=LB.L;S.turn=(LB.team+1)%S.teams.length;LB=null;save();render();afterTurn(L)}
+
+/* ---------- comandi ---------- */
+let tt=0;function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hide");clearTimeout(tt);tt=setTimeout(()=>t.classList.add("hide"),2600)}
+function newGame(force){
+  if(!force&&S&&Object.keys(S.used).length&&!S.confirmNew){S.confirmNew=true;toast("Tocca di nuovo «Nuova partita» per azzerare tutto");setTimeout(()=>{if(S)S.confirmNew=false},3000);return}
+  if(S){cfg.n=S.teams.length;cfg.names=S.teams.map(t=>t.name).concat(DEFNAMES.slice(S.teams.length));cfg.time=S.time}
+  $("#bResume").classList.add("hide");renderSetup();$("#setup").classList.remove("hide");
+}
+$("#bNew").addEventListener("click",()=>newGame(false));
+$("#bAudio").addEventListener("click",()=>{if(!S)return;S.sound=!S.sound;save();render()});
+$("#bEdit").addEventListener("click",()=>{if(!S)return;S.edit=!S.edit;render()});
+$("#bUndo").addEventListener("click",()=>{if(!S||!S.hist||!S.hist.length){toast("Niente da annullare");return}const h=S.hist,p=JSON.parse(h.pop());p.hist=h;p.sound=S.sound;S=p;save();render();toast("Ultima azione annullata")});
+$("#bFinal").addEventListener("click",openFinal);
+$("#bFull").addEventListener("click",()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else{const r=d.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>toast("Premi F11 per lo schermo intero"))}}catch(e){toast("Premi F11 per lo schermo intero")}});
+document.addEventListener("keydown",e=>{
+  if(!cur||$("#qov").classList.contains("hide"))return;
+  const k="ABCD".indexOf(e.key.toUpperCase());
+  if(k>=0&&k<cur.q.o.length){const b=document.querySelectorAll(".opt")[k];if(b&&!b.disabled)answer(k)}
+  if((e.key==="Enter"||e.key===" ")&&$("#bCont")){e.preventDefault();closeQ()}
+});
+addEventListener("resize",sizeFx);
+
+/* ---------- avvio ---------- */
+const saved=load();
+if(saved){S=saved;S.edit=false;shown=S.teams.map(t=>t.score);render();cfg.n=S.teams.length;cfg.names=S.teams.map(t=>t.name).concat(DEFNAMES.slice(S.teams.length));cfg.time=S.time;renderSetup();$("#bResume").classList.remove("hide");$("#setup").classList.remove("hide")}
+else{renderSetup();$("#setup").classList.remove("hide")}
+}
+</script>
+</body>
+</html>
