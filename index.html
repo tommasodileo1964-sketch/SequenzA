@@ -12,7 +12,7 @@
 <meta property="og:description" content="Simulatore gratuito di pneumatica: scrivi la sequenza, per esempio A+ B+ B- A-, e ottieni segnali bloccanti, cascata, passo passo, mappe di Karnaugh e schemi animati.">
 <meta property="og:url" content="https://tommasodileo1964-sketch.github.io/SequenzA/">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"SequenzA","url":"https://tommasodileo1964-sketch.github.io/SequenzA/","description":"Simulatore gratuito di pneumatica: scrivi la sequenza, per esempio A+ B+ B- A-, e ottieni segnali bloccanti, cascata, passo passo, mappe di Karnaugh e schemi animati.","applicationCategory":"EducationalApplication","operatingSystem":"Qualsiasi, nel browser","inLanguage":"it","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tommaso Di Leo","url":"https://www.youtube.com/channel/UCJSzROr1mOLYLQx-7Kt0GxQ"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"SequenzA","softwareVersion":"1.0","url":"https://tommasodileo1964-sketch.github.io/SequenzA/","description":"Simulatore gratuito di pneumatica: scrivi la sequenza, per esempio A+ B+ B- A-, e ottieni segnali bloccanti, cascata, passo passo, mappe di Karnaugh e schemi animati.","applicationCategory":"EducationalApplication","operatingSystem":"Qualsiasi, nel browser","inLanguage":"it","isAccessibleForFree":true,"author":{"@type":"Person","name":"Tommaso Di Leo","url":"https://www.youtube.com/channel/UCJSzROr1mOLYLQx-7Kt0GxQ"}}
 </script>
 <meta name="claude:search" content="SequenzA risolve sequenze pneumatiche come A+ B+ B− A−. Si scrive la sequenza e si ottengono segnali bloccanti, gruppi con cascata o passo passo, mappe di Karnaugh, schemi pneumatici ISO ed elettropneumatici, simulazione animata dei cilindri e un correttore per gli esercizi degli studenti. Simile a un simulatore didattico di pneumatica.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,8 +173,11 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 .eqlist{display:grid;gap:4px;font:500 18px "Space Grotesk",sans-serif;margin:8px 0 14px}
 .sch .pl{stroke-dasharray:6 3}
 .sch text.pn{font-size:10px}
-.prova{max-width:none;margin:0 0 clamp(14px,1.6vw,22px);padding:12px 16px;border-radius:10px;background:#e9f6ef;color:#062a1c;font-size:18px;font-weight:600}
-.prova a{color:#00633a}
+.prova{max-width:none;margin:0 0 clamp(14px,1.6vw,22px);padding:12px 16px;border-radius:10px;background:#ffd84d;color:#1d1a05;font-size:18px;font-weight:500}
+.prova b{display:block;font:600 clamp(22px,2.1vw,30px)/1.2 "Space Grotesk",Inter,sans-serif;margin-bottom:4px}
+.brand{flex-wrap:wrap}
+.rel{display:inline-block;padding:4px 12px;border:1.5px solid var(--g);border-radius:999px;color:var(--g);font:600 16px/1.3 Inter,sans-serif;white-space:nowrap}
+.prova a{color:#1d1a05;font-weight:700;text-decoration:underline}
 /* presentazione */
 html{scroll-padding-top:72px}
 .top{align-items:center;gap:14px clamp(20px,3vw,48px)}
@@ -210,10 +213,10 @@ footer a.yt svg{width:20px;height:14px}
 <body>
 <section class="band hero"><div class="wrap">
 <header class="top">
-<div class="brand"><svg class="logo" viewBox="0 0 80 40" aria-hidden="true"><rect x="2" y="9" width="40" height="22" rx="3"/><rect class="pst" x="8" y="11" width="6" height="18"/><rect class="rd" x="14" y="17.5" width="40" height="5" rx="2"/></svg><h1>Sequenz<span>A</span></h1></div>
+<div class="brand"><svg class="logo" viewBox="0 0 80 40" aria-hidden="true"><rect x="2" y="9" width="40" height="22" rx="3"/><rect class="pst" x="8" y="11" width="6" height="18"/><rect class="rd" x="14" y="17.5" width="40" height="5" rx="2"/></svg><h1>Sequenz<span>A</span></h1><span class="rel">Release 1.0</span></div>
 <div class="claim"><p class="lead">Scrivi la sequenza. <b>Guarda i cilindri muoversi.</b></p><p>Segnali bloccanti, cascata, passo passo, mappe di Karnaugh, schemi ISO animati e un correttore per gli esercizi. Gratis, nel browser, anche da telefono.</p></div>
 </header>
-<p class="prova">Questa è una versione di prova: se desideri altre funzioni, <a href="https://www.youtube.com/post/UgkxVTLwklELNwPcZGis6wHuYFt5Xq54U21Y" target="_blank" rel="noopener">scrivilo nei commenti su YouTube</a>.</p>
+<p class="prova"><b>Desideri altre funzioni?</b>Questa è una versione di prova. <a href="https://www.youtube.com/post/UgkxVTLwklELNwPcZGis6wHuYFt5Xq54U21Y" target="_blank" rel="noopener">Scrivi nei commenti su YouTube quali vorresti</a></p>
 <div class="grid">
 <form class="card" id="f">
 <label class="t" for="seq">Sequenza</label>
@@ -308,7 +311,7 @@ footer a.yt svg{width:20px;height:14px}
 <p>Servono a ricavare e semplificare le equazioni logiche dei comandi a partire dallo stato dei finecorsa. Se lo stesso stato si ripete in passi diversi, si aggiungono delle memorie.</p>
 </div></section>
 <footer class="band"><div class="wrap">
-<div><p class="by">SequenzA, creata da Tommaso Di Leo</p><p>Cilindri a doppio effetto, valvole bistabili, partenza con stelo dentro o fuori, fino a 4 cilindri.</p></div>
+<div><p class="by">SequenzA, Release 1.0, creata da Tommaso Di Leo</p><p>Cilindri a doppio effetto, valvole bistabili, partenza con stelo dentro o fuori, fino a 4 cilindri.</p></div>
 <a class="yt" href="https://www.youtube.com/channel/UCJSzROr1mOLYLQx-7Kt0GxQ" target="_blank" rel="noopener"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" rx="4" fill="#fff"/><path d="M8 4l5 3-5 3z" fill="#e62117"/></svg>Canale YouTube</a>
 </div></footer>
 
@@ -864,7 +867,7 @@ function tickK(dt) {  const K = P.K, nc = K.nc;
     if (want !== S.x[b]) { S.xT[b] += dt * S.speed; if (S.xT[b] > 0.15) { S.x[b] = want; S.xT[b] = 0; if (S.single && K.first === 2 * nc + 2 * b + (want ? 0 : 1)) { S.marcia = false; S.single = false; } } } else S.xT[b] = 0;
   }
 }
-const LANE = 132, X0C = 70;
+const LANE = 132, X0C = 70, STROKE = 220, BEND = 372, ROD = 262, SIMX = 157; // simulated cylinder: stroke, barrel end, rod length, centring offset
 function simStatic() {
   const sv = $('sim'); const H = P.cyl.length * LANE + 8;
   sv.setAttribute('viewBox', `0 0 1000 ${H}`);
@@ -874,19 +877,19 @@ function simStatic() {
 <linearGradient id="gRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fafb"/><stop offset=".55" stop-color="#8a979b"/><stop offset="1" stop-color="#dfe6e8"/></linearGradient>
 <linearGradient id="gPis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55666c"/><stop offset="1" stop-color="#1c2629"/></linearGradient>
 </defs>`;
-  sv.innerHTML = defs + P.cyl.map((c, i) => {
+  sv.innerHTML = defs + `<g transform="translate(${SIMX} 0)">` + P.cyl.map((c, i) => {
     const y = 10 + i * LANE, lc = c.toLowerCase();
     return `<text x="52" y="${y + 86}" class="big" text-anchor="middle">${c}</text><text class="dir" id="d${i}" x="52" y="${y + 116}" text-anchor="middle"></text>` +
-      `<ellipse cx="560" cy="${y + 122}" rx="430" ry="5" fill="#000" opacity=".25"/>` +
+      `<ellipse cx="345" cy="${y + 122}" rx="290" ry="5" fill="#000" opacity=".25"/>` +
       `<rect class="air" id="ac${i}" x="132" y="${y + 46}" width="0" height="56"/><rect class="air" id="ar${i}" x="150" y="${y + 46}" width="0" height="56"/>` +
       `<rect id="pis${i}" x="134" y="${y + 47}" width="16" height="54" rx="2" fill="url(#gPis)"/>` +
-      `<rect id="rod${i}" x="150" y="${y + 67}" width="510" height="14" rx="3" fill="url(#gRod)"/>` +
-      `<rect x="132" y="${y + 44}" width="476" height="60" rx="3" fill="url(#gGlass)" stroke="#6f8a80" stroke-width="1.5"/>` +
-      `<rect x="108" y="${y + 38}" width="26" height="72" rx="5" fill="url(#gCap)"/><rect x="606" y="${y + 38}" width="26" height="72" rx="5" fill="url(#gCap)"/>` +
-      `<rect x="114" y="${y + 110}" width="14" height="10" fill="#2a363a"/><rect x="612" y="${y + 110}" width="14" height="10" fill="#2a363a"/>` +
-      `<rect id="end${i}" x="660" y="${y + 59}" width="18" height="30" rx="4" fill="url(#gCap)"/>` +
-      [[0, 150], [1, 440]].map(([k, x]) => `<circle class="halo" id="h${i}${k}" cx="${x + 16}" cy="${y + 30}" r="15"/><rect x="${x}" y="${y + 36}" width="32" height="10" rx="2" fill="#1c2629"/><circle class="led" id="l${i}${k}" cx="${x + 16}" cy="${y + 30}" r="6"/><text class="lbl" x="${x + 16}" y="${y + 14}" text-anchor="middle">${lc}${k}</text>`).join('');
-  }).join('');
+      `<rect id="rod${i}" x="150" y="${y + 67}" width="${ROD}" height="14" rx="3" fill="url(#gRod)"/>` +
+      `<rect x="132" y="${y + 44}" width="${BEND - 132}" height="60" rx="3" fill="url(#gGlass)" stroke="#6f8a80" stroke-width="1.5"/>` +
+      `<rect x="108" y="${y + 38}" width="26" height="72" rx="5" fill="url(#gCap)"/><rect x="${BEND - 2}" y="${y + 38}" width="26" height="72" rx="5" fill="url(#gCap)"/>` +
+      `<rect x="114" y="${y + 110}" width="14" height="10" fill="#2a363a"/><rect x="${BEND + 4}" y="${y + 110}" width="14" height="10" fill="#2a363a"/>` +
+      `<rect id="end${i}" x="${150 + ROD}" y="${y + 59}" width="18" height="30" rx="4" fill="url(#gCap)"/>` +
+      [[0, 136], [1, 336]].map(([k, x]) => `<circle class="halo" id="h${i}${k}" cx="${x + 16}" cy="${y + 30}" r="15"/><rect x="${x}" y="${y + 36}" width="32" height="10" rx="2" fill="#1c2629"/><circle class="led" id="l${i}${k}" cx="${x + 16}" cy="${y + 30}" r="6"/><text class="lbl" x="${x + 16}" y="${y + 14}" text-anchor="middle">${lc}${k}</text>`).join('');
+  }).join('') + '</g>';
 }
 function cpStatic() {
   const { mv, cyl, N, gOf } = P, cv = $('cp'), x0 = X0C, W = 1000 - x0 - 20, dx = W / N, top = 44, rh = 64;
@@ -907,9 +910,9 @@ function render() {
   if (!P) return;
   const { cyl, mv, N } = P;
   cyl.forEach((c, i) => {
-    const px = 134 + S.pos[i] * 320;
-    $('pis' + i).setAttribute('x', px); $('rod' + i).setAttribute('x', px + 16); $('end' + i).setAttribute('x', px + 526);
-    $('ac' + i).setAttribute('width', Math.max(0, px - 132)); $('ar' + i).setAttribute('x', px + 16); $('ar' + i).setAttribute('width', Math.max(0, 608 - px - 16));
+    const px = 134 + S.pos[i] * STROKE;
+    $('pis' + i).setAttribute('x', px); $('rod' + i).setAttribute('x', px + 16); $('end' + i).setAttribute('x', px + 16 + ROD);
+    $('ac' + i).setAttribute('width', Math.max(0, px - 132)); $('ar' + i).setAttribute('x', px + 16); $('ar' + i).setAttribute('width', Math.max(0, BEND - px - 16));
     $('ac' + i).classList.toggle('on', S.valve[i] === 1); $('ar' + i).classList.toggle('on', S.valve[i] === 0);
     const on0 = S.pos[i] <= 0.001, on1 = S.pos[i] >= 0.999;
     $(`l${i}0`).classList.toggle('on', on0); $(`h${i}0`).classList.toggle('on', on0); $(`l${i}1`).classList.toggle('on', on1); $(`h${i}1`).classList.toggle('on', on1);
