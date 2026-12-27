@@ -218,8 +218,6 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 .fx .cap p{font-size:17px;color:light-dark(#24382e,#d3e8dc)}
 .fx .cap b{color:light-dark(#0b1f16,#fff)}.fx .cap code{color:light-dark(#8a5a00,#ffd84d);font-size:17px;font-weight:600}
 .fx .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
-#fxvoce{flex:1 1 100%;background:#ffd84d;border-color:#ffd84d;color:#1d1a05;font-weight:600;font-size:17px;min-height:50px}
-#fxvoce[aria-pressed=true]{background:none;color:light-dark(#7a5200,#ffd84d)}
 .fx .ctl span{color:var(--mute);font-size:14px}
 @media(min-width:1101px){.fx .cap{position:sticky;top:76px}.fx .cap>div:first-child{min-height:250px}}
 .fx .stage{background:light-dark(#f8fcfa,#04190f) radial-gradient(light-dark(#d3e4db,#0d3524) 1.2px,transparent 1.3px) 0 0/22px 22px;border:1px solid var(--rule);border-radius:14px;padding:clamp(8px,1vw,16px);overflow-x:auto}
@@ -368,12 +366,12 @@ footer a.yt svg{width:20px;height:14px}
 
 <section class="band fx" id="percorso"><div class="wrap">
 <h2>Dalle fasi ai circuiti</h2>
-<p>Il percorso usa la sequenza scritta in alto. Un passo alla volta, le fasi diventano prima il circuito pneumatico e poi quello elettropneumatico. Con la voce, il percorso avanza da solo.</p>
+<p>Il percorso usa la sequenza scritta in alto. Un passo alla volta, le fasi diventano prima il circuito pneumatico e poi quello elettropneumatico.</p>
 <div class="chs" id="fxch"></div>
 <div class="phs" id="fxph" role="group" aria-label="Fasi del ciclo"></div>
 <div class="pg">
 <div class="cap"><div id="fxcap" aria-live="polite"></div>
-<div class="ctl"><button type="button" id="fxvoce" aria-pressed="false">Ascolta la spiegazione</button><button type="button" id="fxprev">Indietro</button><button type="button" class="go" id="fxnext">Avanti</button><button type="button" id="fxplay">Pausa</button><button type="button" id="fxfull">Schermo intero</button><button type="button" class="sfb">Sfondo chiaro</button><span id="fxn"></span></div><p id="fxmsg" class="note" role="status"></p></div>
+<div class="ctl"><button type="button" id="fxprev">Indietro</button><button type="button" class="go" id="fxnext">Avanti</button><button type="button" id="fxplay">Pausa</button><button type="button" id="fxfull">Schermo intero</button><button type="button" class="sfb">Sfondo chiaro</button><span id="fxn"></span></div></div>
 <div class="stage" id="fxst" tabindex="0" aria-label="Disegno del passo"></div>
 </div>
 </div></section>
@@ -1502,44 +1500,6 @@ function fxTrad(Q) {
   rows.push([sv(fM0(130, 28, off)), 'Memoria di marcia M0', el({ t: 'K', l: 'K0' }), 'Relè di marcia K0']);
   return `<div class="trd">${rows.map((r) => `<div>${r[0]}<b class="ar" aria-hidden="true">→</b>${r[2]}<span>${r[1]}</span><span></span><span>${r[3]}</span></div>`).join('')}</div>`;
 }
-// ---- voce: ogni capoverso ha un file audio in voce/, con il nome ricavato dal testo; se manca parla la voce italiana del dispositivo
-const NUM = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici'];
-const LET = { A: 'a', B: 'bi', C: 'ci', D: 'di', E: 'e', F: 'effe', G: 'gi', H: 'acca', L: 'elle', M: 'emme', K: 'cappa', Y: 'ipsilon' };
-const nome = (c) => LET[c.toUpperCase()] || c.toLowerCase();
-function fxSay(s) {
-  const d = document.createElement('div'); d.innerHTML = s.h.replace(/\(OR\)/g, '');
-  const say = (t) => t.replace(/\b1 cilindro/g, 'un cilindro').replace(/\+24 V/g, 'più ventiquattro volt').replace(/24 V/g, 'ventiquattro volt').replace(/0 V/g, 'zero volt').replace(/: \+ vuol dire/, ': più vuol dire').replace(/, − che/, ', meno che')
-    .replace(/(\d)V1/g, (_, a) => `${NUM[a]} vu uno`).replace(/(\d)\/2/g, (_, a) => `${NUM[a]} due`).replace(/\bNC\b/g, 'normalmente chiuso')
-    .replace(/([A-Z]\d?[+−]) (?=[A-Z][+−])/g, '$1, ').replace(/\b([A-Z])([+−])/g, (_, c, x) => `${nome(c)} ${x === '+' ? 'più' : 'meno'}`)
-    .replace(/\b([A-Za-z])(\d+)\b/g, (_, c, x) => `${nome(c)} ${NUM[x] || x}`).replace(/\b([B-DF-HJ-NP-Z])\b(?!')/g, (_, c) => nome(c)).replace(/\b(\d+)\b/g, (_, x) => NUM[x] || x)
-    .replace(/\bSTART\b/g, 'start').replace(/\bSTOP\b/g, 'stop').replace(/\s+/g, ' ').trim();
-  const t = s.ph === undefined ? s.t + '.' : `Fase ${s.ph + 1}. ${s.t.split(': ')[1]}.`;
-  return [say(t), ...[...d.querySelectorAll('p')].map((p) => say(p.textContent))];
-}
-const fxHash = (t) => { let h = 5381; for (const c of t) h = (Math.imul(h, 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
-const VO = { on: false, id: 0, a: new Audio(), end: null };
-const itVoice = () => { const v = speechSynthesis.getVoices().filter((x) => /^it/i.test(x.lang)); return v.find((x) => /elsa|isabella|alice|federica|paola|emma|bianca|fabiola|fiamma|imelda|irma|palmira|pierina|google|female|femmin/i.test(x.name)) || v[0]; };
-// ferma ciò che sta parlando
-function fxHush() { VO.id++; VO.a.pause(); window.speechSynthesis?.cancel(); }
-const fxClip = (t) => new Promise((ok, no) => { VO.a.onended = ok; VO.a.onerror = no; VO.a.src = `voce/${fxHash(t)}.mp3`; VO.a.play().catch(no); });
-const fxTts = (t) => new Promise((ok, no) => {
-  if (!window.speechSynthesis) return no(); const u = new SpeechSynthesisUtterance(t), v = itVoice(); if (!v) return no();
-  u.lang = 'it-IT'; u.voice = v; u.rate = 0.95; u.onend = ok; u.onerror = no; VO.u = u; speechSynthesis.speak(u);
-});
-async function fxTell() {
-  fxHush(); const id = VO.id, live = () => VO.on && id === VO.id, wait = (ms) => new Promise((r) => setTimeout(r, ms)), T0 = fxSay(FX.sc[FX.k]);
-  let dev = false;
-  for (const t of T0) {
-    if (!live()) return;
-    try { if (dev) await fxTts(t); else await fxClip(t).catch(() => { if (!live()) return; dev = true; return fxTts(t); }); }
-    catch (_) { if (live()) { fxVoice(false); $('fxmsg').textContent = 'Per questa sequenza serve una voce italiana, che su questo dispositivo non c\'è. Le sequenze proposte in alto hanno la voce registrata.'; } return; }
-    if (!live()) return; await wait(350);
-  }
-  await wait(900); if (!live()) return;
-  if (FX.k < FX.sc.length - 1) fxGo(FX.k + 1); else fxVoice(false);
-}
-function fxVoice(b) { VO.on = b; $('fxvoce').textContent = b ? 'Ferma la voce' : 'Ascolta la spiegazione'; $('fxvoce').setAttribute('aria-pressed', b); $('fxmsg').textContent = ''; if (b) fxTell(); else fxHush(); }
-
 // ---- sfondo chiaro o scuro, ricordato nel browser
 function sfondo(chiaro, salva) {
   const r = document.documentElement; if (chiaro) r.dataset.sfondo = 'chiaro'; else delete r.dataset.sfondo;
@@ -1563,7 +1523,6 @@ function fxGo(k) {
   const nav = s.v === 'pn' || s.v === 'el' || s.v === 'cards';
   $('fxph').innerHTML = Q.mv.map((m, i) => `<button type="button" data-i="${i}"${nav ? '' : ' disabled'}${s.ch > 0 ? ` style="--c:${gcol(Q.gOf[i])}"` : ''}>${esc(mvN(m))}</button>`).join('');
   $('fxst').scrollLeft = 0; fxDraw(true);
-  if (VO.on) fxTell();
 }
 // aggiorna steli, camere e cursore senza ridisegnare lo schema; k = avanzamento del ciclo da 0 a 1
 function fxMove(box, pos, k) {
@@ -1593,7 +1552,6 @@ function fxBuild() {
   FX.Q = P.method === 'karnaugh' ? plan($('seq').value, 'cascata') : P;
   const r = fxRungs(FX.Q); FX.R = r.R; FX.rp = r.ph; FX.sc = fxScenes(FX.Q);
   if (P.method === 'karnaugh') FX.sc.filter((s) => s.ch === 1).slice(-1)[0].h += '<p>Hai scelto le mappe di Karnaugh: qui il percorso mostra lo stesso ciclo risolto con la cascata.</p>';
-  if (VO.on) fxVoice(false);
   fxGo(0);
 }
 let fxVis = false, fxLast = 0;
@@ -1610,7 +1568,6 @@ const fxPlay = (b) => { FX.play = b; $('fxplay').textContent = b ? 'Pausa' : 'An
 fxPlay(!FX.still);
 $('fxprev').addEventListener('click', () => fxGo(FX.k - 1));
 $('fxnext').addEventListener('click', () => fxGo(FX.k + 1));
-$('fxvoce').addEventListener('click', () => fxVoice(!VO.on));
 $('fxplay').addEventListener('click', () => fxPlay(!FX.play));
 $('fxch').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const c = +b.dataset.c; fxGo(FX.sc.findIndex((s) => s.ch === c)); $('fxch').children[c].focus(); } });
 $('fxph').addEventListener('click', (e) => {
