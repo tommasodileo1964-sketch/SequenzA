@@ -729,6 +729,8 @@ function pneuK(P) {
 // ---------- electro-pneumatic ladder (IEC 60617)
 const sol = (P, m) => 'Y' + (P.cyl.indexOf(m.c) * 2 + (m.d ? 1 : 2));
 const marcia = () => ({ t: 'marcia', items: [{ t: 'bnc', l: 'STOP' }, { par: [[{ t: 'bno', l: 'START' }], [{ t: 'no', l: 'K0' }]] }, { t: 'K', l: 'K0' }] });
+// con i relè di gruppo in cascata L1 è attiva già all'accensione: K0 sulla prima fase impedisce la partenza senza START
+const k0First = (P) => P.method !== 'diretto' && P.method !== 'karnaugh' && (P.method === 'cascata' || P.n < 3) && !P.cmd[0].start;
 function rungs(P) {
   const { mv, cyl, G, n, cmd, sw, method } = P;
   const R = [marcia()];
@@ -780,7 +782,7 @@ function rungs(P) {
   G.forEach((g, k) => g.forEach((i) => {
     const c = cmd[i], it = [...line(k)];
     if (c.via !== null) it.push({ t: 'no', l: sen(mv[c.via]) });
-    if (c.start) it.push({ t: 'no', l: 'K0' });
+    if (c.start || (i === 0 && k0First(P))) it.push({ t: 'no', l: 'K0' });
     it.push({ t: 'Y', l: sol(P, mv[i]) });
     R.push({ t: mvN(mv[i]), items: it });
   }));
@@ -963,14 +965,16 @@ function tick(dt) {
     const c = cmd[i];
     if (c.g === S.g && (c.via === null || sens(sen(mv[c.via]))) && (!c.start || S.marcia)) {
       (m.d ? plus : minus)[cyl.indexOf(m.c)] = true;
-      if (c.start && S.single) { S.marcia = false; S.single = false; }
+      if (c.start && S.single) S.single = 2;
     }
   });
   move(dt, plus, minus);
+  // ciclo singolo: K0 si apre quando la prima fase è finita
+  if (S.single === 2 && sens(sen(mv[0]))) { S.marcia = false; S.single = false; }
   const w = sw[S.g];
   if (w && w.via !== null && sens(sen(mv[w.via])) && (!w.start || S.marcia)) {
     S.swT += dt * S.speed;
-    if (S.swT > 0.15) { S.g = w.to; S.swT = 0; if (w.start && S.single) { S.marcia = false; S.single = false; } }
+    if (S.swT > 0.15) { S.g = w.to; S.swT = 0; if (w.start && S.single) { if (k0First(P)) S.single = 2; else { S.marcia = false; S.single = false; } } }
   } else S.swT = 0;
 }
 function mapOn(mp) {
@@ -1462,15 +1466,14 @@ function fxElec(Q, st, pos, show) {
   }
   return h;
 }
-// circuito elettrico del percorso: come rungs(), ma con un solo ramo per ogni solenoide e con K0 anche sulla prima fase,
-// così all'accensione, con i relè diseccitati, la macchina non parte senza START
+// circuito elettrico del percorso: come rungs(), ma con un solo ramo per ogni solenoide
 function fxRungs(Q) {
   const { mv, cmd, sw, G, n, N } = Q, R = rungs(Q).R.map((r) => ({ ...r, items: [...r.items] })), ph = [[-1]], fx = (k) => (sw[k].via + 1) % N;
   if (isDir(Q)) mv.forEach((_, i) => ph.push([i]));
   else {
     if (isCasc(Q)) for (let g = 1; g < n; g++) ph.push(g === n - 1 ? [fx(g - 1), fx(n - 1)] : [fx(g - 1)]);
     else for (let g = 0; g < n; g++) ph.push([fx((g - 1 + n) % n)]);
-    G.forEach((g) => g.forEach((i) => { ph.push([i]); if (i === 0 && isCasc(Q) && !cmd[0].start) R[ph.length - 1].items.splice(-1, 0, { t: 'no', l: 'K0' }); }));
+    G.forEach((g) => g.forEach((i) => { ph.push([i]); }));
   }
   const out = [], op = [], seen = {};
   R.forEach((r, i) => {
