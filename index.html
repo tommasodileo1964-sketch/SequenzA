@@ -132,9 +132,10 @@ code{font:500 15px "Space Grotesk",sans-serif;overflow-wrap:anywhere}
 .km td.dc{color:var(--mute)}
 .km .dots{display:flex;gap:2px;justify-content:center;height:6px}
 .km .dots i{width:6px;height:6px;border-radius:3px;display:block}
-.eq{font:500 16px "Space Grotesk",sans-serif;margin-top:6px;line-height:1.7}
-.eq span{padding:1px 6px;border-radius:6px;color:#fff;margin:0 1px;white-space:nowrap}
-.eq span.ov{padding:0;margin:0;background:none;color:inherit;text-decoration:overline}
+.eq{font:500 16px "Space Grotesk",sans-serif;margin-top:6px;line-height:2}
+.eq span{padding:4px 6px 2px;border-radius:6px;color:#fff;margin:0 1px;white-space:nowrap}
+.ovs{text-decoration:overline}
+.ov,.eq span.ov{padding:0;margin:0;background:none;color:inherit;display:inline-block;line-height:1;border-top:2px solid;border-radius:0;padding-top:1px}
 .note{font-size:13px;color:var(--mute)}
 footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -664,14 +665,18 @@ function karnaugh(mv, cyl, home) {
     const val = new Array(1 << nv).fill('-'), opp = aIdx(a.v, 1 - a.d);
     for (const [m, nx] of next) { const bit = (m >> (nv - 1 - a.v)) & 1; val[m] = nx === ai ? '1' : bit === a.d && nx !== opp ? '-' : '0'; }
     const ones = [], dc = []; val.forEach((x, m) => { if (x === '1') ones.push(m); else if (x === '-') dc.push(m); });
-    return { a, ai, val, terms: qm(nv, ones, dc) };
+    if (ai !== ext[0].a) return { a, ai, val, terms: qm(nv, ones, dc) };
+    // la marcia va solo sul termine che fa partire il ciclo: se lo stesso comando serve anche a metà ciclo, quei termini restano liberi
+    const m0 = ext[0].s.reduce((x, b) => x * 2 + b, 0), altri = ones.filter((m) => m !== m0);
+    return { a, ai, val, terms: [...qm(nv, [m0], [...altri, ...dc]).map((t) => ({ ...t, start: true })), ...qm(nv, altri, dc)] };
   });
   return { vars, nv, nc, k, KG, codes, ext, acts, maps, conflict, dup, first: ext[0].a };
 }
 const lits = (K, t) => { const l = []; for (let v = 0; v < K.nv; v++) { const bit = 1 << (K.nv - 1 - v); if (!(t.m & bit)) l.push({ v, b: t.v & bit ? 1 : 0 }); } return l; };
 const litTxt = (K, { v, b }) => (v < K.nc ? K.vars[v] + b : b ? K.vars[v] : '~' + K.vars[v]);
 const termTxt = (K, t) => { const l = lits(K, t); return l.length ? l.map((x) => litTxt(K, x)).join('·') : '1'; };
-const eqTxt = (K, mp) => (mp.terms.length ? mp.terms.map((t) => termTxt(K, t)).join(' + ') : '0') + (mp.ai === K.first ? ' · marcia' : '');
+const eqTxt = (K, mp) => (mp.terms.length ? mp.terms.map((t) => termTxt(K, t) + (t.start ? ' · marcia' : '')).join(' + ') : '0');
+const eqHtml = (K, mp) => esc(eqTxt(K, mp)).replace(/~(X\d)/g, '<span class="ov">$1</span>');
 
 // ---------- SVG helpers and ISO 1219 symbols
 const L = (x1, y1, x2, y2, c = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${c ? ` class="${c}"` : ''}/>`;
@@ -688,7 +693,7 @@ let ST = null;
 const pneu = (P) => (P.method === 'karnaugh' ? pneuK(P, ST, S.pos) : fxPneu(P, ST, S.pos, { mem: 1, ph: P.N }));
 function pneuK(P, st, pos) {
   const { cyl, K } = P, nc = K.nc;
-  const txt = K.maps.map((mp) => [...(mp.terms.length ? mp.terms.map((t, j) => (j ? '+ ' : '') + pretty(termTxt(K, t))) : ['0']), ...(mp.ai === K.first ? ['· marcia M0'] : [])]);
+  const txt = K.maps.map((mp) => [...(mp.terms.length ? mp.terms.flatMap((t, j) => [(j ? '+ ' : '') + pretty(termTxt(K, t)), ...(t.start ? ['· marcia M0'] : [])]) : ['0'])]);
   const wT = (t) => Math.max(...t.map((l) => l.length)) * 9 + 20, wm = Math.max(...txt.map(wT)), CW = Math.max(430, 276 + wm), low = wm > 236 ? 44 : 0;
   const xs = Array.from({ length: Math.max(nc, K.k) }, (_, i) => Math.max(180, 110 + wm / 2) + i * CW);
   let s = '', maxY = 0;
@@ -703,7 +708,7 @@ function pneuK(P, st, pos) {
   for (let b = 0; b < K.k; b++) {
     const x = xs[b], ms = K.maps[2 * nc + 2 * b], mr = K.maps[2 * nc + 2 * b + 1], v = st.x[b] ? 1 : 0, X = `X${b + 1}`;
     s += tag(x, 1, MY, v, ms) + tag(x, 0, MY, v, mr) + tube([[x + 10, MY], [x + 10, MY - 24]], v, FC[1]) + tube([[x + 46, MY], [x + 46, MY - 24]], !v, FC[1]) + fsrc(x + 28, MY + VS);
-    s += f52(x, MY, v, (a, c, y) => actTri(a, y, -1, st.eq[ms.ai], 'var(--act)') + actTri(c, y, 1, st.eq[mr.ai], 'var(--act)')) + T(x + 10, MY - 30, X, 'se', 'middle') + T(x + 46, MY - 30, `X\u0304${b + 1}`, 'se', 'middle') + T(x - 64, MY - 8, `M${b + 1}`, '', 'end');
+    s += f52(x, MY, v, (a, c, y) => actTri(a, y, -1, st.eq[ms.ai], 'var(--act)') + actTri(c, y, 1, st.eq[mr.ai], 'var(--act)')) + T(x + 10, MY - 30, X, 'se', 'middle') + T(x + 46, MY - 30, `X${b + 1}`, 'se ovs', 'middle') + T(x - 64, MY - 8, `M${b + 1}`, '', 'end');
   }
   const W = Math.max(860, xs[xs.length - 1] + Math.max(270, 170 + wm / 2)), H = maxY + 70;
   s += T(24, H - 30, 'Ogni riquadro è il segnale che arriva al pilotaggio: · = AND (valvola a due pressioni), + = OR (valvola selettrice).', 'pn') + T(24, H - 12, 'M1, M2 = memorie 5/2: le uscite X e X\u0304 alimentano i finecorsa che compaiono nelle equazioni.', 'pn');
@@ -727,15 +732,15 @@ function rungs(P) {
     const litC = (x, neg) => { const cylv = x.v < K.nc, name = cylv ? K.vars[x.v] + x.b : K.vars[x.v]; const no = cylv ? !neg : neg ? !x.b : !!x.b; return { t: no ? 'no' : 'nc', l: name }; };
     const termC = (t) => { const l = lits(K, t); return l.length ? l.map((x) => litC(x, false)) : [{ t: 'w' }]; };
     const negT = (t, k0) => { const br = lits(K, t).map((x) => [litC(x, true)]); if (k0) br.push([{ t: 'nc', l: 'K0' }]); return br.length === 1 ? br[0] : [{ par: br }]; };
-    const k0 = (mp) => (mp.ai === K.first ? [{ t: 'no', l: 'K0' }] : []);
+    const k0 = (t) => (t.start ? [{ t: 'no', l: 'K0' }] : []);
     for (let b = 0; b < K.k; b++) {
       const ms = K.maps[2 * nc + 2 * b], mr = K.maps[2 * nc + 2 * b + 1], name = 'X' + (b + 1);
-      const hold = [{ t: 'no', l: name }, ...mr.terms.flatMap((t) => negT(t, mr.ai === K.first))];
-      R.push({ t: name, items: [{ par: [...ms.terms.map((t) => [...termC(t), ...k0(ms)]), hold] }, { t: 'K', l: name }] });
+      const hold = [{ t: 'no', l: name }, ...mr.terms.flatMap((t) => negT(t, t.start))];
+      R.push({ t: name, items: [{ par: [...ms.terms.map((t) => [...termC(t), ...k0(t)]), hold] }, { t: 'K', l: name }] });
     }
     K.maps.slice(0, 2 * nc).forEach((mp) => {
       if (!mp.terms.length) return;
-      const br = mp.terms.map((t) => [...termC(t), ...k0(mp)]), y = { t: 'Y', l: 'Y' + (mp.ai + 1) };
+      const br = mp.terms.map((t) => [...termC(t), ...k0(t)]), y = { t: 'Y', l: 'Y' + (mp.ai + 1) };
       R.push({ t: mp.a.name, items: br.length === 1 ? [...br[0], y] : [{ par: br }, y] });
     });
     return { R, relays: K.k, note: K.k ? `Ogni memoria X è un relè con autoritenuta: si eccita con l'equazione X+ e si diseccita quando è vera X−. I solenoidi seguono le equazioni delle mappe.` : 'Nessuna memoria: i solenoidi seguono direttamente le equazioni delle mappe.' };
@@ -867,7 +872,7 @@ function solution(P) {
   }
   if (method === 'karnaugh') {
     h += `<h3>2. Metodo delle mappe di Karnaugh</h3><p>${K.k ? `Lo stesso stato dei finecorsa si ripete in passi diversi, quindi servono ${K.k} memori${K.k > 1 ? 'e' : 'a'} X (valvol${K.k > 1 ? 'e' : 'a'} 5/2 bistabil${K.k > 1 ? 'i' : 'e'}). ` : 'Ogni passo ha uno stato diverso dei finecorsa: bastano porte AND e OR, senza memorie. '}Da ogni mappa si ricava l'equazione del comando:</p>`;
-    h += `<div class="eqlist">${K.maps.map((mp) => `<div>${esc(mp.a.name)} = ${esc(pretty(eqTxt(K, mp)))}</div>`).join('')}</div><p>Le mappe complete sono nella sezione Mappe di Karnaugh.</p>`;
+    h += `<div class="eqlist">${K.maps.map((mp) => `<div>${esc(mp.a.name)} = ${eqHtml(K, mp)}</div>`).join('')}</div><p>Le mappe complete sono nella sezione Mappe di Karnaugh.</p>`;
     return h + startStop(P, 3);
   }
   h += `<h3>2. Divisione in gruppi</h3>`;
@@ -919,8 +924,8 @@ function kahtml(P) {
       });
       tbls += '</table>';
     }
-    const eq = mp.terms.length ? mp.terms.map((t, ti) => `<span style="background:${COL[ti % COL.length]}">${esc(termTxt(K, t)).replace(/~(X\d)/g, '<span class="ov">$1</span>')}</span>`).join(' + ') : '0';
-    h += `<div class="kcard"><h4>${esc(mp.a.name)}</h4>${tbls}<div class="eq">${esc(mp.a.name)} = ${eq}${mp.ai === K.first ? ' · marcia' : ''}</div></div>`;
+    const eq = mp.terms.length ? mp.terms.map((t, ti) => `<span style="background:${COL[ti % COL.length]}">${esc(termTxt(K, t)).replace(/~(X\d)/g, '<span class="ov">$1</span>')}</span>${t.start ? ' · marcia' : ''}`).join(' + ') : '0';
+    h += `<div class="kcard"><h4>${esc(mp.a.name)}</h4>${tbls}<div class="eq">${esc(mp.a.name)} = ${eq}</div></div>`;
   });
   return h + '</div>';
 }
@@ -969,7 +974,7 @@ function tick(dt) {
 }
 function mapOn(mp) {
   const K = P.K, nc = K.nc;
-  return mp.terms.some((t) => lits(K, t).every((x) => (x.v < nc ? atEnd(x.v, x.b) : S.x[x.v - nc] === x.b))) && (mp.ai !== K.first || S.marcia);
+  return mp.terms.some((t) => lits(K, t).every((x) => (x.v < nc ? atEnd(x.v, x.b) : S.x[x.v - nc] === x.b)) && (!t.start || S.marcia));
 }
 // discrete state shown by the animated schematics
 function mkState() {
@@ -1198,7 +1203,7 @@ function cKForm() {
   const K = P.K;
   $('cp-k').innerHTML = `<p>Scrivi l'equazione di ogni comando. Finecorsa: ${esc(sensorsOf(P).join(', '))}${K.k ? `; memorie: ${esc(K.vars.slice(K.nc).join(', '))}, negate con /X1 oppure X1'` : ''}. Usa · o * per AND e + per OR. La marcia non va scritta.</p>` +
     K.maps.map((mp) => `<div class="row"><b>${esc(mp.a.name)} =</b><input type="text" id="ke-${mp.ai}" autocomplete="off" spellcheck="false" placeholder="es. ${esc(K.nc > 1 ? K.vars[1] + '0' : K.vars[0] + '1')}"></div>`).join('') +
-    `<div><button type="button" class="go" id="ckgo">Verifica</button></div><div id="ckres"></div><details><summary>Mostra la soluzione</summary><div class="eqlist">${K.maps.map((mp) => `<div>${esc(mp.a.name)} = ${esc(pretty(eqTxt(K, mp)))}</div>`).join('')}</div></details>`;
+    `<div><button type="button" class="go" id="ckgo">Verifica</button></div><div id="ckres"></div><details><summary>Mostra la soluzione</summary><div class="eqlist">${K.maps.map((mp) => `<div>${esc(mp.a.name)} = ${eqHtml(K, mp)}</div>`).join('')}</div></details>`;
   $('ckgo').addEventListener('click', cKVerify);
 }
 function cKVerify() {
