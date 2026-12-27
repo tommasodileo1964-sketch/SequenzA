@@ -271,6 +271,7 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 .fx .sch .hit{fill:#ffd84d;stroke:#ffd84d}
 .fx .sch text{font-size:13px}.fx .sch text.s{fill:#ffd84d}
 @media(prefers-reduced-motion:reduce){.fx .fl,.fx .tb.pl.on,.fx g.hi{animation:none}}
+.pnfx{border-radius:14px}
 /* presentazione */
 html{scroll-padding-top:72px}
 .top{align-items:center;gap:14px clamp(20px,3vw,48px)}
@@ -386,8 +387,8 @@ footer a.yt svg{width:20px;height:14px}
 
 <section class="band" id="pneumatico"><div class="wrap">
 <h2>Schema pneumatico</h2>
-<p class="note">Simboli secondo ISO 1219-1: linee di lavoro continue, linee di pilotaggio tratteggiate. Durante la simulazione le valvole commutano, i pistoni si muovono e le linee in pressione diventano <b style="color:#1673ff">blu</b>.</p>
-<div class="scroll schwrap" id="pn"></div>
+<p class="note">Simboli secondo ISO 1219-1: linee di lavoro e di alimentazione continue, linee di pilotaggio tratteggiate. Le memorie M1, M2, … sono valvole bistabili: 5/2 nella cascata e con Karnaugh, 3/2 nel passo passo. Ogni linea di gruppo ha il suo colore. Durante la simulazione le valvole commutano, i pistoni si muovono e le linee in pressione si accendono.</p>
+<div class="fx pnfx"><div class="stage" id="pn"></div></div>
 </div></section>
 
 <section class="band" id="elettro" style="background:var(--mist)"><div class="wrap">
@@ -643,17 +644,6 @@ function v52(x, y, v = 0, p14 = false, p12 = false) {
   s += T(E1 - 11, y + 10, '14', 'pn', 'end') + T(E2 + 55, y + 10, '12', 'pn');
   return s;
 }
-// 3/2 NC roller valve with spring return: output 2 at (px,y), input 1 at (px-6,y+22), exhaust 3 at (px+6,y+22).
-// The body slides by one square when the roller is pressed (act).
-function v32r(px, y, name, act = false, sup = false) {
-  const o = act ? 22 : 0, E1 = px - 33 + o, E2 = px - 11 + o;
-  let s = `<rect x="${E1}" y="${y}" width="22" height="22"/><rect x="${E2}" y="${y}" width="22" height="22"/>`;
-  s += AR(E2 + 11, y + 1, E2 + 17, y + 21) + TB(E2 + 5, y + 22);
-  s += AR(E1 + 5, y + 21, E1 + 11, y + 1, AIR(act && sup)) + TB(E1 + 17, y + 22);
-  s += L(E1, y + 11, E1 - 7, y + 11) + `<circle cx="${E1 - 11}" cy="${y + 11}" r="4"${ST && act ? ' class="hit"' : ''}/>`;
-  s += `<path d="M${E2 + 22} ${y + 11} l${act ? '2 -5 l2 10 l2 -10 l2 5' : '3 -5 l3 10 l3 -10 l3 5'}"/>` + EXH(px + 6, y + 22);
-  return s + T(px - 50, y - 4, name, 's', 'end');
-}
 const PX0 = 210, PCW = 280, PVY = 150, PCY = 42;
 const pistonX = (x, p) => x - 56 + p * 70;
 function power(P, pil) {
@@ -671,36 +661,11 @@ function power(P, pil) {
   });
   return { s, X0, CW, VY, cx };
 }
+// schema completo: con Karnaugh le equazioni ai pilotaggi, con gli altri metodi linee, finecorsa e memorie disegnate per intero
 function pneu(P) {
   if (P.method === 'karnaugh') return pneuK(P);
-  const { mv, cyl, n, cmd, sw, method } = P;
-  const pil = (ci, d) => mv.some((m, i) => m.c === cyl[ci] && m.d === d && ST.cmd[i]);
-  const { s: base, X0, CW, VY, cx } = power(P, pil);
-  const dir = method === 'diretto', yL = (g) => 262 + g * 26, yS = yL(n - 1) + 58;
-  const nsw = dir ? 0 : sw.length, Wd = X0 + cyl.length * CW + 30, Hd = Math.max(yS + 76, yS + 46 + nsw * 62);
-  const lineOn = (g) => ST && (dir || ST.g === g);
-  let s = base;
-  if (dir) s += SRC(60, yL(0) - 34) + L(60, yL(0) - 34 + 26, 60, yL(0), AIR(1)) + L(60, yL(0), Wd - 16, yL(0), AIR(1)) + T(76, yL(0) - 8, 'alimentazione', 'b');
-  else {
-    const mem = method === 'cascata' ? `${Math.max(1, n - 1)} valvol${n - 1 > 1 ? 'e' : 'a'} 5/2` : `${n} valvole 3/2`;
-    s += `<rect x="16" y="${yL(0) - 20}" width="128" height="${(n - 1) * 26 + 40}" class="blk"/>` + T(24, yL(0) - 30, 'Memorie di gruppo', 'b') + T(24, yL(n - 1) + 34, mem);
-    for (let g = 0; g < n; g++) s += T(28, yL(g) + 4, `L${g + 1}`, 'b') + L(144, yL(g), Wd - 16, yL(g), 'line ' + AIR(lineOn(g)));
-  }
-  mv.forEach((m, i) => {
-    const x = cx(m.c), px = m.d ? x - 62 : x + 106, c = cmd[i], on = ST && ST.cmd[i];
-    if (c.via === null) { s += L(px, VY + 18, px, yL(c.g), 'pl ' + AIR(on)) + DOT(px, yL(c.g)); return; }
-    const fx = px + 34, name = sen(mv[c.via]), sup = lineOn(c.g) && (!c.start || ST.m);
-    s += v32r(px, yS, name, ST && ST.s[name], sup) + L(px, yS, px, VY + 18, 'pl ' + AIR(on)) + PL([[px - 6, yS + 22], [px - 6, yS + 36], [fx, yS + 36], [fx, yL(c.g)]], AIR(sup)) + DOT(fx, yL(c.g));
-    if (c.start) s += `<rect x="${fx - 15}" y="${yL(n - 1) + 14}" width="30" height="18" class="blk"/>` + T(fx, yL(n - 1) + 27, 'M0', 'b', 'middle');
-  });
-  if (!dir) sw.forEach((w, k) => {
-    const px = 92, y = yS + 36 + k * 62, fx = 150 + k * 8, name = sen(mv[w.via]), sup = lineOn(w.g) && (!w.start || ST.m), on = ST && ST.sw[k];
-    s += v32r(px, y, name, ST && ST.s[name], sup) + L(px, y, px, y - 10, 'pl ' + AIR(on)) + `<path d="M${px} ${y - 16} l-4 7 h8 z" class="fill${on ? ' airh' : ''}"/>` + T(px + 8, y - 8, `attiva L${w.to + 1}`);
-    s += PL([[px - 6, y + 22], [px - 6, y + 34], [fx, y + 34], [fx, yL(w.g)]], AIR(sup)) + DOT(fx, yL(w.g));
-    if (w.start) s += `<rect x="${fx - 2}" y="${y + 4}" width="30" height="18" class="blk"/>` + T(fx + 13, y + 17, 'M0', 'b', 'middle');
-  });
-  s += T(16, Hd - 8, 'M0 = memoria di marcia (START / STOP)');
-  return `<svg class="sch" viewBox="0 0 ${Wd} ${Hd}" style="max-width:${Wd}px">${s}</svg>`;
+  const r = ST ? { st: ST, pos: S.pos } : fxState(P, -1, 0);
+  return fxPneu(P, r.st, r.pos, { mem: 1, ph: P.N });
 }
 function pneuK(P) {
   const { cyl } = P, K = P.K, nc = K.nc;
@@ -998,6 +963,8 @@ let animKey = '';
 function animate() {
   const st = mkState(), key = JSON.stringify(st);
   if (key !== animKey) { animKey = key; ST = st; $('pn').innerHTML = pneu(P); $('el').innerHTML = ladder(P.R); }
+  const m = P.mv[S.cur], q = m ? S.pos[P.cyl.indexOf(m.c)] : 0;
+  fxMove($('pn'), S.pos, m ? (S.cur + (m.d ? q : 1 - q)) / P.N : 0);
   P.cyl.forEach((c, i) => {
     const e = $('sp' + i); if (!e) return;
     const x = PX0 + 110 + i * PCW, pp = pistonX(x, S.pos[i]);
@@ -1411,6 +1378,8 @@ function fxPneu(Q, st, pos, show) {
   };
   // sposta di poco una colonna che cadrebbe sopra il comando di una fase
   const free = (x) => { while (cells.some((q) => Math.abs(q.x - x) < 12)) x += 13; return x; };
+  // colonna tra a e b più lontana dai comandi delle fasi; quella preferita se è già libera
+  const best = (x, a, b) => { const d = (v) => Math.min(...cells.map((q) => Math.abs(q.x - v))); if (d(x) >= 12) return x; let m = x; for (let v = a; v <= b; v += 2) if (d(v) > d(m)) m = v; return m; };
   let memR = 60, H = yV + 40;
   if (dir) { add('mem', tube([[40, yL0], [cur + 10, yL0]], true, FC[0]) + fsrc(40, yL0)); H = yL0 + 60; memR = 70; }
   else if (casc) {
@@ -1436,11 +1405,11 @@ function fxPneu(Q, st, pos, show) {
     let x = 0;
     for (let g = 0; g < n; g++) {
       x = 215 + g * 290; const a = st.g === g, nx = (g + 1) % n, pv = (g - 1 + n) % n, y = yV;
-      const xr = free(x + 92); let s = tube([[x, y], [x, yL(g)]], a, gcol(g)) + node(x, yL(g), gcol(g)) + fsrc(x, y + 32);
+      const xr = best(x + 92, x + 80, x + 108); let s = tube([[x, y], [x, yL(g)]], a, gcol(g)) + node(x, yL(g), gcol(g)) + fsrc(x, y + 32);
       s += tube([[xr, yL(nx)], [xr, y + 16], [x + 66 - (a ? 0 : 32), y + 16]], on(nx), gcol(nx), true) + node(xr, yL(nx), gcol(nx));
       s += f32(x, y, a, (e, c) => actTri(e, c, -1, st.sw[pv], '#fff'), (e, c) => actTri(e, c, 1, on(nx), '#fff')) + T(x + 24, y - 8, 'M' + (g + 1));
       add('mem', s);
-      rol(pv, x - 92, y + 66, [[x - 92, y + 16], [x - 52 + (a ? 32 : 0), y + 16]], x - 170);
+      rol(pv, x - 92, y + 66, [[x - 92, y + 16], [x - 52 + (a ? 32 : 0), y + 16]], best(x - 170, x - 182, x - 162));
     }
     memR = x + 110; H = yV + 66 + 32 + 74 + 44;
   }
@@ -1606,6 +1575,11 @@ function fxGo(k) {
   $('fxst').scrollLeft = 0; fxDraw(true);
   if (VO.on) fxTell();
 }
+// aggiorna steli, camere e cursore senza ridisegnare lo schema; k = avanzamento del ciclo da 0 a 1
+function fxMove(box, pos, k) {
+  box.querySelectorAll('.cy').forEach((g) => { const p = pos[+g.dataset.i], x = +g.dataset.x, c = g.querySelector('.c0'); g.querySelector('.rd').setAttribute('transform', `translate(${p * FST} 0)`); g.querySelector('.c1').setAttribute('width', 5 + p * FST); c.setAttribute('x', x + 16 + p * FST); c.setAttribute('width', 133 - p * FST); });
+  const c = box.querySelector('.cu'); if (c) { const x = +c.dataset.x + k * c.dataset.w; c.setAttribute('x1', x); c.setAttribute('x2', x); }
+}
 function fxDraw(first) {
   const s = FX.sc[FX.k], Q = FX.Q, box = $('fxst'), i = Math.floor(FX.u) % Q.N, f = FX.u - Math.floor(FX.u);
   const end = s.ph !== undefined && FX.u >= s.ph + 1, a = s.rest ? -1 : end ? s.ph : i, ff = end ? 1 : f, { st, pos } = fxState(Q, a, ff);
@@ -1620,8 +1594,7 @@ function fxDraw(first) {
       if (!first) box.querySelectorAll('g.hi').forEach((g) => (g.style.animation = 'none'));
       else { const h = [...box.querySelectorAll('g.hi')].pop(); if (h && box.scrollWidth > box.clientWidth) { const r = h.getBoundingClientRect(), b = box.getBoundingClientRect(); box.scrollLeft += r.left + r.width / 2 - b.left - b.width / 2; } }
     }
-    box.querySelectorAll('.cy').forEach((g) => { const p = pos[+g.dataset.i], x = +g.dataset.x; g.querySelector('.rd').setAttribute('transform', `translate(${p * FST} 0)`); g.querySelector('.c1').setAttribute('width', 5 + p * FST); const c = g.querySelector('.c0'); c.setAttribute('x', x + 16 + p * FST); c.setAttribute('width', 133 - p * FST); });
-    const c = box.querySelector('.cu'); if (c) { const x = +c.dataset.x + (s.rest ? 0 : (a + ff) / Q.N) * c.dataset.w; c.setAttribute('x1', x); c.setAttribute('x2', x); }
+    fxMove(box, pos, s.rest ? 0 : (a + ff) / Q.N);
   }
   const on = s.rest || s.v === 'bars' || s.v === 'tr' ? -1 : a;
   $('fxph').querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === on));
