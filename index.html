@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e6f2ec);--mute:light-dark(#545b63,#9db5a8);--g:#00a862;--gd:light-dark(#00804a,#3fd08f);--band:light-dark(#00a862,#00663b);--mist:light-dark(#eafaf2,#0d2419);--rule:light-dark(#dbe3df,#1f3a2c);--card:light-dark(#fff,#0a1a12);--warn:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e6f2ec);--mute:light-dark(#545b63,#9db5a8);--g:#00a862;--gd:light-dark(#007542,#3fd08f);--band:light-dark(#00a862,#00663b);--mist:light-dark(#eafaf2,#0d2419);--rule:light-dark(#dbe3df,#1f3a2c);--card:light-dark(#fff,#0a1a12);--warn:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
@@ -32,7 +32,7 @@ p{margin:0 0 10px;max-width:70ch}
 .band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1680px;margin:0 auto}
 /* hero: industrial control panel, same in both themes */
-.hero{--ink:#e9f6ef;--mute:#9cc2ad;--rule:#1d5b41;--bg:#04190f;--card:#0a3626;--mist:#0f4630;--g:#19e08a;--gd:#19e08a;--warn:#ff6b5e;color-scheme:dark;background:#062a1c;color:var(--ink);padding-top:clamp(20px,2.4vw,40px);min-height:min(100vh,1080px)}
+.hero{--ink:light-dark(#0b1f16,#e9f6ef);--mute:light-dark(#466053,#9cc2ad);--rule:light-dark(#b5d3c4,#1d5b41);--bg:light-dark(#f8fcfa,#04190f);--card:light-dark(#ffffff,#0a3626);--mist:light-dark(#dcf1e6,#0f4630);--g:light-dark(#007542,#19e08a);--gd:light-dark(#007542,#19e08a);--warn:light-dark(#b3261e,#ff6b5e);color-scheme:dark;background:light-dark(#e6f3ec,#062a1c);color:var(--ink);padding-top:clamp(20px,2.4vw,40px);min-height:min(100vh,1080px)}
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;margin-bottom:clamp(16px,2vw,28px)}
 .top h1{font-size:clamp(38px,3.6vw,64px);letter-spacing:-.5px}
 .top h1 span{color:var(--g)}
@@ -40,13 +40,13 @@ p{margin:0 0 10px;max-width:70ch}
 .grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(14px,1.4vw,24px);align-items:stretch}
 @media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
 .hero .card{border:1px solid var(--rule);box-shadow:0 18px 40px rgba(0,0,0,.35)}
-.screen{background:#04190f;border-radius:12px;border:1px solid var(--rule);padding:clamp(8px,1vw,16px)}
+.screen{background:light-dark(#f8fcfa,#04190f);border-radius:12px;border:1px solid var(--rule);padding:clamp(8px,1vw,16px)}
 .screen+.screen{margin-top:clamp(10px,1vw,16px)}
 .screen h3{margin:0 0 6px;font-size:15px;color:var(--mute);font-family:Inter,sans-serif;font-weight:600}
-.hero button{background:#0f4630;color:var(--ink)}
-.hero button.go{background:var(--g);color:#03140b;border-color:var(--g);font-size:17px;padding:0 22px}
+.hero button{background:light-dark(#dcf1e6,#0f4630);color:var(--ink)}
+.hero button.go{background:var(--g);color:light-dark(#ffffff,#03140b);border-color:var(--g);font-size:17px;padding:0 22px}
 .hero button.stop{background:transparent}
-.hero input[type=text]{font-size:28px;border-color:var(--rule);background:#04190f;letter-spacing:1px}
+.hero input[type=text]{font-size:28px;border-color:var(--rule);background:light-dark(#f8fcfa,#04190f);letter-spacing:1px}
 .hero .stat b{font-size:34px;color:var(--g)}
 .card{background:var(--card);border-radius:14px;padding:18px}
 label.t{display:block;font-weight:600;margin-bottom:6px}
@@ -73,26 +73,26 @@ button.stop{border-color:var(--warn);color:var(--warn)}
 .simbar input[type=range]{accent-color:var(--g);width:110px}
 .status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;margin:8px 0 2px}
 .ln{display:inline-block;padding:2px 9px;border-radius:20px;border:2px solid var(--rule);font-weight:600;font-size:13px}
-.ln.on{background:var(--g);border-color:var(--g);color:#04140b}
+.ln.on{background:var(--g);border-color:var(--g);color:light-dark(#ffffff,#04140b)}
 .pill{font-weight:600}
 .pill.on{color:var(--gd)}
 svg{display:block;width:100%;height:auto}
-.sim text,.cp text{fill:#e9f6ef;font:15px Inter,sans-serif}
-.sim text.big{font:600 44px "Space Grotesk",sans-serif;fill:#19e08a}
-.sim text.dir{fill:#19e08a;font:600 22px "Space Grotesk",sans-serif}
-.sim text.lbl{fill:#9cc2ad;font-size:14px}
-.sim .led{fill:#123a2a;stroke:#2b6b50}
-.sim .led.on{fill:#19e08a;stroke:#8dffc6}
-.sim .halo{fill:#19e08a;opacity:0}
+.sim text,.cp text{fill:light-dark(#0b1f16,#e9f6ef);font:15px Inter,sans-serif}
+.sim text.big{font:600 44px "Space Grotesk",sans-serif;fill:light-dark(#007542,#19e08a)}
+.sim text.dir{fill:light-dark(#007542,#19e08a);font:600 22px "Space Grotesk",sans-serif}
+.sim text.lbl{fill:light-dark(#466053,#9cc2ad);font-size:14px}
+.sim .led{fill:light-dark(#c6dcd0,#123a2a);stroke:light-dark(#7fae97,#2b6b50)}
+.sim .led.on{fill:light-dark(#007542,#19e08a);stroke:light-dark(#00603a,#8dffc6)}
+.sim .halo{fill:light-dark(#007542,#19e08a);opacity:0}
 .sim .halo.on{opacity:.28}
-.sim .air{fill:#45b4ff;opacity:0}
+.sim .air{fill:light-dark(#1d8fe0,#45b4ff);opacity:0}
 .sim .air.on{opacity:.38}
 .cp line,.cp polyline{fill:none}
-.cp .grid{stroke:#1d5b41}
-.cp polyline.tr{stroke:#19e08a;stroke-width:4;stroke-linejoin:round}
-.cp rect.cur{fill:#19e08a;opacity:.16}
-.cp rect.gb{fill:#0f4630;stroke:#1d5b41}
-.cp text.gl{fill:#19e08a;font-weight:600}
+.cp .grid{stroke:light-dark(#b5d3c4,#1d5b41)}
+.cp polyline.tr{stroke:light-dark(#007542,#19e08a);stroke-width:4;stroke-linejoin:round}
+.cp rect.cur{fill:light-dark(#007542,#19e08a);opacity:.16}
+.cp rect.gb{fill:light-dark(#dcf1e6,#0f4630);stroke:light-dark(#b5d3c4,#1d5b41)}
+.cp text.gl{fill:light-dark(#007542,#19e08a);font-weight:600}
 nav.links{display:flex;gap:8px;overflow-x:auto;padding-block:14px;border-bottom:1px solid var(--rule)}
 nav.links a{flex:none;color:var(--ink);text-decoration:none;border:2px solid var(--rule);border-radius:20px;padding:6px 14px;font-weight:500}
 nav.links a:hover{border-color:var(--g)}
@@ -142,7 +142,7 @@ code{font:500 15px "Space Grotesk",sans-serif;overflow-wrap:anywhere}
 footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 [hidden]{display:none!important}
-.mnote{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#0f4630;border:1px solid var(--g);font-size:14px}
+.mnote{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#dcf1e6,#0f4630);border:1px solid var(--g);font-size:14px}
 .seg label:has(input:disabled){opacity:.45;cursor:not-allowed;border-color:var(--rule);background:none}
 .ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
 .ctabs button[aria-selected=true]{background:var(--g);border-color:var(--g);color:#04140b;font-weight:600}
@@ -185,44 +185,44 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 .invito a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;background:#5cc8ff;color:#06263b;font-weight:600;font-size:18px;text-decoration:none}
 .invito a:hover{background:#8fdcff}.invito a:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
 @media(max-width:600px){.invito a{width:100%}}
-.gioco{background:#0a2840;color:#f3f8fc}
+.gioco{color-scheme:dark;background:light-dark(#e3f0f9,#0a2840);color:light-dark(#0a2840,#f3f8fc)}
 .gioco .gr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
 @media(max-width:980px){.gioco .gr{grid-template-columns:minmax(0,1fr)}}
 .gioco video{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;background:#071e31}
-.gioco p{font-size:18px;color:#d6e6f1}
+.gioco p{font-size:18px;color:light-dark(#294659,#d6e6f1)}
 .gioco h3{font-size:24px;margin:clamp(28px,3vw,44px) 0 14px}
 .gbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.gbtns a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;border:2px solid #5cc8ff;color:#f3f8fc;font-weight:600;text-decoration:none}
-.gbtns a.go{background:#5cc8ff;color:#06263b}
-.gbtns a:hover{border-color:#fff}.gbtns a:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
-.gioco #gmsg{min-height:26px;margin:10px 0 0;font-size:16px;color:#ffd84d}
+.gbtns a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;border:2px solid light-dark(#0b6cab,#5cc8ff);color:light-dark(#0a2840,#f3f8fc);font-weight:600;text-decoration:none}
+.gbtns a.go{background:light-dark(#0b6cab,#5cc8ff);color:light-dark(#ffffff,#06263b)}
+.gbtns a:hover{border-color:light-dark(#0b1f16,#fff)}.gbtns a:focus-visible{outline:3px solid light-dark(#8a5a00,#ffd84d);outline-offset:2px}
+.gioco #gmsg{min-height:26px;margin:10px 0 0;font-size:16px;color:light-dark(#8a5a00,#ffd84d)}
 .usa{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px 32px}
-.usa li{border-top:3px solid #5cc8ff;padding-top:12px;color:#d6e6f1}
-.usa b{display:block;font:600 19px/1.3 "Space Grotesk",Inter,sans-serif;color:#fff;margin-bottom:4px}
+.usa li{border-top:3px solid light-dark(#0b6cab,#5cc8ff);padding-top:12px;color:light-dark(#294659,#d6e6f1)}
+.usa b{display:block;font:600 19px/1.3 "Space Grotesk",Inter,sans-serif;color:light-dark(#0b1f16,#fff);margin-bottom:4px}
 .gioco .prova{margin:clamp(24px,3vw,40px) 0 0;color:#1d1a05}
 #gdlg{width:100vw;height:100vh;max-width:none;max-height:none;padding:0;border:0;background:#0a2840}
 #gdlg iframe{width:100%;height:calc(100% - 52px);border:0;display:block}
 #gdlg button{height:44px;margin:4px 12px}
 /* percorso: dalle fasi ai circuiti */
-.fx{--ink:#e9f6ef;--mute:#a3c7b4;--rule:#1d5b41;--bg:#04190f;--card:#0a3626;--mist:#0f4630;--g:#19e08a;--gd:#19e08a;--warn:#ff7b6f;--ba:#04190f;color-scheme:dark;background:#062a1c;color:var(--ink)}
+.fx{--ink:light-dark(#0b1f16,#e9f6ef);--mute:light-dark(#466053,#a3c7b4);--rule:light-dark(#b5d3c4,#1d5b41);--bg:light-dark(#f8fcfa,#04190f);--card:light-dark(#ffffff,#0a3626);--mist:light-dark(#dcf1e6,#0f4630);--g:light-dark(#007542,#19e08a);--gd:light-dark(#007542,#19e08a);--warn:light-dark(#b3261e,#ff7b6f);--ba:light-dark(#f8fcfa,#04190f);color-scheme:dark;background:light-dark(#e6f3ec,#062a1c);color:var(--ink)}
 .fx:fullscreen{overflow:auto;padding-block:20px}
 .fx .chs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
-.fx .chs button[aria-current=step]{background:var(--g);border-color:var(--g);color:#04140b;font-weight:600}
+.fx .chs button[aria-current=step]{background:var(--g);border-color:var(--g);color:light-dark(#ffffff,#04140b);font-weight:600}
 .fx .phs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.fx .phs button{--c:#9cc2ad;font:600 18px "Space Grotesk",sans-serif;border-color:var(--c);color:var(--c);background:none}
-.fx .phs button.on{background:var(--c);color:#04140b}
+.fx .phs button{--c:light-dark(#466053,#9cc2ad);font:600 18px "Space Grotesk",sans-serif;border-color:var(--c);color:var(--c);background:none}
+.fx .phs button.on{background:var(--c);color:light-dark(#ffffff,#04140b)}
 .fx .phs button:disabled{cursor:default}
 .fx .pg{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(14px,1.6vw,28px);align-items:start}
 @media(max-width:1100px){.fx .pg{grid-template-columns:minmax(0,1fr)}}
 .fx .cap h3{font-size:clamp(22px,2vw,28px);line-height:1.15;margin:0 0 10px}
-.fx .cap p{font-size:17px;color:#d3e8dc}
-.fx .cap b{color:#fff}.fx .cap code{color:#ffd84d;font-size:17px;font-weight:600}
+.fx .cap p{font-size:17px;color:light-dark(#24382e,#d3e8dc)}
+.fx .cap b{color:light-dark(#0b1f16,#fff)}.fx .cap code{color:light-dark(#8a5a00,#ffd84d);font-size:17px;font-weight:600}
 .fx .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
 #fxvoce{flex:1 1 100%;background:#ffd84d;border-color:#ffd84d;color:#1d1a05;font-weight:600;font-size:17px;min-height:50px}
-#fxvoce[aria-pressed=true]{background:none;color:#ffd84d}
+#fxvoce[aria-pressed=true]{background:none;color:light-dark(#7a5200,#ffd84d)}
 .fx .ctl span{color:var(--mute);font-size:14px}
 @media(min-width:1101px){.fx .cap{position:sticky;top:76px}.fx .cap>div:first-child{min-height:250px}}
-.fx .stage{background:#04190f radial-gradient(#0d3524 1.2px,transparent 1.3px) 0 0/22px 22px;border:1px solid var(--rule);border-radius:14px;padding:clamp(8px,1vw,16px);overflow-x:auto}
+.fx .stage{background:light-dark(#f8fcfa,#04190f) radial-gradient(light-dark(#d3e4db,#0d3524) 1.2px,transparent 1.3px) 0 0/22px 22px;border:1px solid var(--rule);border-radius:14px;padding:clamp(8px,1vw,16px);overflow-x:auto}
 .fx .stage>svg{margin:0 auto;min-width:min(var(--w),720px);max-width:var(--w)}
 .fx .stage>svg+svg{margin-top:14px;border-top:1px dashed var(--rule);padding-top:10px}
 .fx .gh{opacity:.1}.fx .pv{opacity:.62}
@@ -230,9 +230,9 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 @keyframes fxin{from{opacity:0}to{opacity:1}}
 .fx .d *{vector-effect:none}
 .fx .d text{font:600 14px Inter,sans-serif;fill:var(--ink);stroke:none}
-.fx .d text.pn{font:500 11px Inter,sans-serif;fill:#8fb5a1}
-.fx .d text.big{font:600 34px "Space Grotesk",sans-serif;fill:#fff}
-.fx .d text.se{font:600 16px "Space Grotesk",sans-serif;fill:#ffd84d}
+.fx .d text.pn{font:500 11px Inter,sans-serif;fill:light-dark(#466053,#8fb5a1)}
+.fx .d text.big{font:600 34px "Space Grotesk",sans-serif;fill:light-dark(#0b1f16,#fff)}
+.fx .d text.se{font:600 16px "Space Grotesk",sans-serif;fill:light-dark(#8a5a00,#ffd84d)}
 .fx .tb{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.42}
 .fx .tb.on{opacity:1;stroke-width:4}
 .fx .tb.pl{stroke-dasharray:7 6;stroke-width:2.6}
@@ -240,61 +240,68 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 .fx .hl{fill:none;stroke:var(--ba);stroke-width:9}
 .fx .fl{fill:none;stroke:#fff;stroke-width:1.8;stroke-dasharray:3 23;stroke-linecap:round;opacity:.9;animation:fxf 1s linear infinite}
 @keyframes fxf{to{stroke-dashoffset:-26}}
-.fx .sq{fill:#0d3f2b;stroke:#cfe9dc;stroke-width:1.8}
-.fx .sq.act{fill:#15613f}
-.fx .ln1{stroke:#cfe9dc;stroke-width:1.8;fill:none}
-.fx .fi{fill:#cfe9dc;stroke:none}
-.fx .no{fill:var(--ba);stroke:#cfe9dc;stroke-width:1.8}
-.fx .hit{fill:#ffd84d;stroke:#ffd84d}
-.fx .hot{fill:#ff5a4f;stroke:#ffb1ab}
-.fx .cam{fill:#cfe9dc}
-.fx .bar{fill:url(#fxb);stroke:#cfe9dc;stroke-width:2}
-.fx .ch{fill:#4cc3ff;opacity:.1}.fx .ch.on{opacity:.62}
-.fx .trk{fill:none;stroke:#19e08a;stroke-width:3;stroke-linejoin:round}
+.fx .sq{fill:light-dark(#eef6f2,#0d3f2b);stroke:light-dark(#12382a,#cfe9dc);stroke-width:1.8}
+.fx .sq.act{fill:light-dark(#b4e4cb,#15613f)}
+.fx .ln1{stroke:light-dark(#12382a,#cfe9dc);stroke-width:1.8;fill:none}
+.fx .fi{fill:light-dark(#12382a,#cfe9dc);stroke:none}
+.fx .no{fill:var(--ba);stroke:light-dark(#12382a,#cfe9dc);stroke-width:1.8}
+.fx .hit{fill:light-dark(#ffb300,#ffd84d);stroke:light-dark(#8a5a00,#ffd84d)}
+.fx .hot{fill:light-dark(#d92d20,#ff5a4f);stroke:light-dark(#a3160d,#ffb1ab)}
+.fx .cam{fill:light-dark(#12382a,#cfe9dc)}
+.fx .bar{fill:url(#fxb);stroke:light-dark(#12382a,#cfe9dc);stroke-width:2}
+.fx .ch{fill:light-dark(#1d8fe0,#4cc3ff);opacity:.1}.fx .ch.on{opacity:.62}
+.fx .trk{fill:none;stroke:light-dark(#007542,#19e08a);stroke-width:3;stroke-linejoin:round}
 .fx .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
-.fx .fc{--c:#2b6b50;background:#0a3626;border:2px solid var(--c);border-radius:12px;padding:12px 14px}
-.fx .fc.on{background:#0f4a33;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}
+.fx .fc{--c:light-dark(#7fae97,#2b6b50);background:light-dark(#ffffff,#0a3626);border:2px solid var(--c);border-radius:12px;padding:12px 14px}
+.fx .fc.on{background:light-dark(#dff5e9,#0f4a33);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}
 .fx .fc h4{margin:0;display:flex;justify-content:space-between;align-items:baseline;font:600 30px/1.1 "Space Grotesk",sans-serif}
 .fx .fc h4 small{font:500 14px Inter,sans-serif;color:var(--mute)}
-.fx .fc h4 i{font:600 15px Inter,sans-serif;background:var(--c);color:#04140b;border-radius:20px;padding:2px 10px}
-.fx .fc p{font-size:15px;margin:6px 0 0;color:#d3e8dc}
-.fx .fc p code{color:#ffd84d;font-size:17px}
-.fx .fc p.ko{color:#ffb1ab}
+.fx .fc h4 i{font:600 15px Inter,sans-serif;background:var(--c);color:light-dark(#ffffff,#04140b);border-radius:20px;padding:2px 10px}
+.fx .fc p{font-size:15px;margin:6px 0 0;color:light-dark(#24382e,#d3e8dc)}
+.fx .fc p code{color:light-dark(#8a5a00,#ffd84d);font-size:17px}
+.fx .fc p.ko{color:light-dark(#a3160d,#ffb1ab)}
 .fx .trd{display:grid;gap:12px}
-.fx .trd div{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px 14px;align-items:center;background:#0a3626;border-radius:12px;padding:12px 16px}
+.fx .trd div{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px 14px;align-items:center;background:light-dark(#ffffff,#0a3626);border-radius:12px;padding:12px 16px}
 .fx .trd svg{height:92px;width:100%}
 .fx .trd span{font-size:15px;text-align:center}
 .fx .trd .ar{font-size:30px;color:var(--g);text-align:center}
 .fx .sch line,.fx .sch rect,.fx .sch polyline,.fx .sch path,.fx .sch circle{stroke-width:2}
-.fx .sch .cur{stroke:#ff5a4f;stroke-width:4}
+.fx .sch .cur{stroke:light-dark(#d92d20,#ff5a4f);stroke-width:4}
 .fx .sch rect.curf{fill:rgba(255,90,79,.4)}
-.fx .sch .hit{fill:#ffd84d;stroke:#ffd84d}
-.fx .sch text{font-size:13px}.fx .sch text.s{fill:#ffd84d}
+.fx .sch .hit{fill:light-dark(#8a5a00,#ffd84d);stroke:light-dark(#8a5a00,#ffd84d)}
+.fx .sch text{font-size:13px}.fx .sch text.s{fill:light-dark(#8a5a00,#ffd84d)}
 @media(prefers-reduced-motion:reduce){.fx .fl,.fx .tb.pl.on,.fx g.hi{animation:none}}
 .pnfx{border-radius:14px}
-.fcs{fill:#04190f;stroke:#ffd84d;stroke-width:2.2}.fcs.on{fill:#ffd84d}
-.sgl{fill:none;stroke:#ffd84d;stroke-width:1.8;stroke-dasharray:5 4;opacity:.8}.sga{fill:#ffd84d}
-.cp text.se{fill:#ffd84d;font:600 15px "Space Grotesk",sans-serif}
+.fcs{fill:light-dark(#f8fcfa,#04190f);stroke:light-dark(#8a5a00,#ffd84d);stroke-width:2.2}.fcs.on{fill:light-dark(#ffb300,#ffd84d)}
+.sgl{fill:none;stroke:light-dark(#8a5a00,#ffd84d);stroke-width:1.8;stroke-dasharray:5 4;opacity:.8}.sga{fill:light-dark(#8a5a00,#ffd84d)}
+.cp text.se{fill:light-dark(#8a5a00,#ffd84d);font:600 15px "Space Grotesk",sans-serif}
+/* colori delle linee di gruppo e sfondo chiaro a scelta: data-sfondo=chiaro sulla radice */
+:root{--l0:light-dark(#007542,#19e08a);--l1:light-dark(#0a6fc2,#4cc3ff);--l2:light-dark(#a35200,#ffb84d);--l3:light-dark(#b8267a,#ff86c0);--l4:light-dark(#6a45c9,#b9a0ff);--l5:light-dark(#c0431a,#ff9270);--air:light-dark(#0b7fd0,#8fdcff);--act:light-dark(#12382a,#fff);--sig:light-dark(#8a5a00,#ffd84d)}
+:root[data-sfondo=chiaro],:root[data-sfondo=chiaro] :is(.hero,.fx,.how,.gioco){color-scheme:light}
+:root[data-sfondo=chiaro] .hero .card{box-shadow:0 10px 28px rgba(10,60,40,.12)}
+.fx button.go{color:light-dark(#fff,#04140b)}
+.sfb{white-space:nowrap}
+.top .sfb{margin-left:auto}
 /* presentazione */
 html{scroll-padding-top:72px}
 .top{align-items:center;gap:14px clamp(20px,3vw,48px)}
 .brand{display:flex;align-items:center;gap:14px}
 .logo{width:clamp(64px,6vw,96px);height:auto;flex:none}
-.logo rect{fill:#0f4630;stroke:#19e08a;stroke-width:2}
-.logo .pst{fill:#19e08a;stroke:none;animation:pst 3s ease-in-out infinite}
-.logo .rd{fill:#e9f6ef;stroke:none;animation:pst 3s ease-in-out infinite}
+.logo rect{fill:light-dark(#dcf1e6,#0f4630);stroke:light-dark(#007542,#19e08a);stroke-width:2}
+.logo .pst{fill:light-dark(#007542,#19e08a);stroke:none;animation:pst 3s ease-in-out infinite}
+.logo .rd{fill:light-dark(#0b1f16,#e9f6ef);stroke:none;animation:pst 3s ease-in-out infinite}
 @keyframes pst{0%,15%{transform:translateX(0)}45%,65%{transform:translateX(18px)}95%,100%{transform:translateX(0)}}
 .claim{flex:1 1 420px}
 .top .lead{font:500 clamp(22px,2.3vw,34px)/1.15 "Space Grotesk",Inter,sans-serif;color:var(--ink);margin:0 0 6px;max-width:none}
 .top .lead b{color:var(--g);font-weight:500}
-.how{background:#0a3626;color:#e9f6ef;padding-block:clamp(18px,2.4vw,30px)}
+.how{color-scheme:dark;background:light-dark(#ffffff,#0a3626);color:light-dark(#0b1f16,#e9f6ef);padding-block:clamp(18px,2.4vw,30px)}
 .how ol{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 22px}
 .how li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:start}
 .how svg{grid-row:span 2;width:44px;height:44px}
-.how svg *{fill:none;stroke:#19e08a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.how svg text{fill:#19e08a;stroke:none;font:600 15px "Space Grotesk",sans-serif}
+.how svg *{fill:none;stroke:light-dark(#007542,#19e08a);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.how svg text{fill:light-dark(#007542,#19e08a);stroke:none;font:600 15px "Space Grotesk",sans-serif}
 .how b{font:600 18px "Space Grotesk",sans-serif}
-.how span{color:#b9d8c7;font-size:15px;line-height:1.45}
+.how span{color:light-dark(#33493e,#b9d8c7);font-size:15px;line-height:1.45}
 .navband{background:var(--bg)}
 @media(min-width:900px){.navband{position:sticky;top:0;z-index:5}}
 nav.links a[href="#percorso"],nav.links a[href="#correttore"],nav.links a[href="#gioco"]{border-color:var(--g)}
@@ -312,6 +319,7 @@ footer a.yt svg{width:20px;height:14px}
 <header class="top">
 <div class="brand"><svg class="logo" viewBox="0 0 80 40" aria-hidden="true"><rect x="2" y="9" width="40" height="22" rx="3"/><rect class="pst" x="8" y="11" width="6" height="18"/><rect class="rd" x="14" y="17.5" width="40" height="5" rx="2"/></svg><h1>Sequenz<span>A</span></h1><span class="rel">Release 1.5</span></div>
 <div class="claim"><p class="lead">Scrivi la sequenza. <b>Guarda i cilindri muoversi.</b></p><p>Segnali bloccanti, cascata, passo passo, mappe di Karnaugh, schemi ISO animati e un correttore per gli esercizi. Gratis, nel browser, anche da telefono.</p></div>
+<button type="button" class="sfb">Sfondo chiaro</button>
 </header>
 <p class="prova"><b>Desideri altre funzioni?</b>Questa è una versione di prova. <a href="https://www.youtube.com/post/UgkxVTLwklELNwPcZGis6wHuYFt5Xq54U21Y" target="_blank" rel="noopener">Scrivi nei commenti su YouTube quali vorresti</a></p>
 <div class="invito"><p id="ginv"><b>Pressione Massima, il gioco a squadre</b>Ripassa la pneumatica con la classe: 60 domande, cinque circuiti da completare e una sfida finale. Gratis, anche da scaricare.</p><a href="#gioco" aria-describedby="ginv">Vai al gioco</a></div>
@@ -365,7 +373,7 @@ footer a.yt svg{width:20px;height:14px}
 <div class="phs" id="fxph" role="group" aria-label="Fasi del ciclo"></div>
 <div class="pg">
 <div class="cap"><div id="fxcap" aria-live="polite"></div>
-<div class="ctl"><button type="button" id="fxvoce" aria-pressed="false">Ascolta la spiegazione</button><button type="button" id="fxprev">Indietro</button><button type="button" class="go" id="fxnext">Avanti</button><button type="button" id="fxplay">Pausa</button><button type="button" id="fxfull">Schermo intero</button><span id="fxn"></span></div><p id="fxmsg" class="note" role="status"></p></div>
+<div class="ctl"><button type="button" id="fxvoce" aria-pressed="false">Ascolta la spiegazione</button><button type="button" id="fxprev">Indietro</button><button type="button" class="go" id="fxnext">Avanti</button><button type="button" id="fxplay">Pausa</button><button type="button" id="fxfull">Schermo intero</button><button type="button" class="sfb">Sfondo chiaro</button><span id="fxn"></span></div><p id="fxmsg" class="note" role="status"></p></div>
 <div class="stage" id="fxst" tabindex="0" aria-label="Disegno del passo"></div>
 </div>
 </div></section>
@@ -639,7 +647,7 @@ function pneuK(P, st, pos) {
   const tag = (x, d, y, v, mp) => {
     const px = x + VP[d ? 0 : 1], t = txt[mp.ai], w = wT(t), h = t.length * 19 + 12, on = st.eq[mp.ai], yb = y + VS + 48 + (d ? 0 : low);
     maxY = Math.max(maxY, yb + h);
-    return tube([[px, yb], [px, y + 28], [x + (d ? vL : vR)(v), y + 28]], on, '#19e08a', true) + `<rect class="sq${on ? ' act' : ''}" x="${px - w / 2}" y="${yb}" width="${w}" height="${h}" rx="5"/>` + t.map((l, j) => T(px, yb + 21 + j * 19, l, '', 'middle')).join('');
+    return tube([[px, yb], [px, y + 28], [x + (d ? vL : vR)(v), y + 28]], on, FC[0], true) + `<rect class="sq${on ? ' act' : ''}" x="${px - w / 2}" y="${yb}" width="${w}" height="${h}" rx="5"/>` + t.map((l, j) => T(px, yb + 21 + j * 19, l, '', 'middle')).join('');
   };
   cyl.forEach((c, i) => { s += tag(xs[i], 1, FVY, st.v[i], K.maps[2 * i]) + tag(xs[i], 0, FVY, st.v[i], K.maps[2 * i + 1]); });
   s += fxPower(P, xs, st, pos, false);
@@ -647,7 +655,7 @@ function pneuK(P, st, pos) {
   for (let b = 0; b < K.k; b++) {
     const x = xs[b], ms = K.maps[2 * nc + 2 * b], mr = K.maps[2 * nc + 2 * b + 1], v = st.x[b] ? 1 : 0, X = `X${b + 1}`;
     s += tag(x, 1, MY, v, ms) + tag(x, 0, MY, v, mr) + tube([[x + 10, MY], [x + 10, MY - 24]], v, FC[1]) + tube([[x + 46, MY], [x + 46, MY - 24]], !v, FC[1]) + fsrc(x + 28, MY + VS);
-    s += f52(x, MY, v, (a, c, y) => actTri(a, y, -1, st.eq[ms.ai], '#fff') + actTri(c, y, 1, st.eq[mr.ai], '#fff')) + T(x + 10, MY - 30, X, 'se', 'middle') + T(x + 46, MY - 30, `X\u0304${b + 1}`, 'se', 'middle') + T(x - 64, MY - 8, `M${b + 1}`, '', 'end');
+    s += f52(x, MY, v, (a, c, y) => actTri(a, y, -1, st.eq[ms.ai], 'var(--act)') + actTri(c, y, 1, st.eq[mr.ai], 'var(--act)')) + T(x + 10, MY - 30, X, 'se', 'middle') + T(x + 46, MY - 30, `X\u0304${b + 1}`, 'se', 'middle') + T(x - 64, MY - 8, `M${b + 1}`, '', 'end');
   }
   const W = Math.max(860, xs[xs.length - 1] + Math.max(270, 170 + wm / 2)), H = maxY + 70;
   s += T(24, H - 30, 'Ogni riquadro è il segnale che arriva al pilotaggio: · = AND (valvola a due pressioni), + = OR (valvola selettrice).', 'pn') + T(24, H - 12, 'M1, M2 = memorie 5/2: le uscite X e X\u0304 alimentano i finecorsa che compaiono nelle equazioni.', 'pn');
@@ -943,7 +951,7 @@ function simStatic() {
   const sv = $('sim'); const H = P.cyl.length * LANE + 8;
   sv.setAttribute('viewBox', `0 0 1000 ${H}`);
   const defs = `<defs>
-<linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9efe5" stop-opacity=".42"/><stop offset=".5" stop-color="#d9efe5" stop-opacity=".1"/><stop offset="1" stop-color="#d9efe5" stop-opacity=".32"/></linearGradient>
+<linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:light-dark(#6f9a86,#d9efe5)" stop-opacity=".42"/><stop offset=".5" style="stop-color:light-dark(#6f9a86,#d9efe5)" stop-opacity=".1"/><stop offset="1" style="stop-color:light-dark(#6f9a86,#d9efe5)" stop-opacity=".32"/></linearGradient>
 <linearGradient id="gCap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f949a"/><stop offset="1" stop-color="#2a363a"/></linearGradient>
 <linearGradient id="gRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fafb"/><stop offset=".55" stop-color="#8a979b"/><stop offset="1" stop-color="#dfe6e8"/></linearGradient>
 <linearGradient id="gPis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55666c"/><stop offset="1" stop-color="#1c2629"/></linearGradient>
@@ -968,12 +976,12 @@ function cpStatic() {
   cv.setAttribute('viewBox', `0 0 1000 ${H}`);
   let s = `<rect class="cur" id="cur" x="${x0}" y="${top - 6}" width="0" height="${cyl.length * rh}"/>`;
   for (let i = 0; i < N; i++) s += `<rect class="gb" x="${x0 + i * dx + 2}" y="4" width="${dx - 4}" height="28" rx="6"/><text class="gl" x="${x0 + (i + 0.5) * dx}" y="23" text-anchor="middle">${grouped(P) ? `L${gOf[i] + 1} · ` : ''}${mvN(mv[i])}</text>`;
-  for (let i = 0; i <= N; i++) s += L(x0 + i * dx, top - 6, x0 + i * dx, top + cyl.length * rh - 10, 'grid') + `<text x="${x0 + i * dx}" y="${H - 1}" text-anchor="middle" style="font-size:13px;fill:#9cc2ad">${i === N ? 1 : i + 1}</text>`;
+  for (let i = 0; i <= N; i++) s += L(x0 + i * dx, top - 6, x0 + i * dx, top + cyl.length * rh - 10, 'grid') + `<text x="${x0 + i * dx}" y="${H - 1}" text-anchor="middle" style="font-size:13px;fill:var(--mute)">${i === N ? 1 : i + 1}</text>`;
   cyl.forEach((c, ci) => {
     const y1 = top + ci * rh + 22, y0 = y1 + 38; let p = P.home[ci]; const pts = [[x0, p ? y1 : y0]];
     mv.forEach((m, i) => { if (m.c === c) { pts.push([x0 + i * dx, p ? y1 : y0]); p = m.d; pts.push([x0 + (i + 1) * dx, p ? y1 : y0]); } });
     pts.push([x0 + W, p ? y1 : y0]);
-    s += `<text x="${x0 - 40}" y="${y0 - 8}" style="font:600 20px 'Space Grotesk',sans-serif;fill:#19e08a">${c}</text>` + L(x0, y0, x0 + W, y0, 'grid') + L(x0, y1, x0 + W, y1, 'grid') + PL(pts, 'tr');
+    s += `<text x="${x0 - 40}" y="${y0 - 8}" style="font:600 20px 'Space Grotesk',sans-serif;fill:var(--g)">${c}</text>` + L(x0, y0, x0 + W, y0, 'grid') + L(x0, y1, x0 + W, y1, 'grid') + PL(pts, 'tr');
   });
   cv.innerHTML = s + diagSens(P, x0, dx, (ci, b) => top + ci * rh + (b ? 22 : 60));
 }
@@ -1187,7 +1195,7 @@ function build() {
 }
 
 // ---------- percorso: dalle fasi ai circuiti
-const FC = ['#19e08a', '#4cc3ff', '#ffb84d', '#ff86c0', '#b9a0ff', '#ff9270'], AIRC = '#8fdcff';
+const FC = [0, 1, 2, 3, 4, 5].map((i) => `var(--l${i})`), AIRC = 'var(--air)'; // colori nel CSS, per sfondo scuro e chiaro
 const gcol = (g) => FC[g % FC.length];
 const FX = { Q: null, R: null, rp: [], sc: [], k: 0, u: 0, play: true, key: '', still: matchMedia('(prefers-reduced-motion: reduce)').matches };
 const isCasc = (Q) => Q.method === 'cascata' || (Q.n === 2 && Q.method !== 'diretto');
@@ -1214,9 +1222,9 @@ function fxState(Q, i, f) {
 // ---- simboli
 const tube = (pts, on, col, pl) => {
   const p = pts.map((q) => q.join(',')).join(' ');
-  return `<polyline class="hl" points="${p}"/><polyline class="tb${pl ? ' pl' : ''}${on ? ' on' : ''}" stroke="${col}" points="${p}"/>` + (on && !pl ? `<polyline class="fl" points="${p}"/>` : '');
+  return `<polyline class="hl" points="${p}"/><polyline class="tb${pl ? ' pl' : ''}${on ? ' on' : ''}" style="stroke:${col}" points="${p}"/>` + (on && !pl ? `<polyline class="fl" points="${p}"/>` : '');
 };
-const node = (x, y, col) => `<circle cx="${x}" cy="${y}" r="5" fill="${col}"/>`;
+const node = (x, y, col) => `<circle cx="${x}" cy="${y}" r="5" style="fill:${col}"/>`;
 const fl = (x1, y1, x2, y2) => `<line class="ln1" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
 const fsq = (x, y, w, h, on) => `<rect class="sq${on ? ' act' : ''}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const far = (x1, y1, x2, y2) => {
@@ -1227,7 +1235,7 @@ const fbl = (x, y) => fl(x, y, x, y - 9) + fl(x - 5, y - 9, x + 5, y - 9);
 const fex = (x, y) => fl(x, y, x, y + 5) + `<path class="ln1" d="M${x - 5} ${y + 5}h10l-5 8z"/>`;
 const fsrc = (x, y) => tube([[x, y + 14], [x, y]], true, AIRC) + `<circle class="no" cx="${x}" cy="${y + 24}" r="10"/><path class="fi" d="M${x} ${y + 17}l5 10h-10z"/>`;
 // attuatori ai lati della valvola: dir -1 = sinistra, 1 = destra
-const actTri = (x, y, dir, on, col) => `<path d="M${x} ${y}l${dir * 12} -7v14z" fill="${on ? col : 'none'}" stroke="#cfe9dc" stroke-width="1.8"/>`;
+const actTri = (x, y, dir, on, col) => `<path d="M${x} ${y}l${dir * 12} -7v14z" class="ln1" style="fill:${on ? col : 'none'}" stroke-width="1.8"/>`;
 const actSol = (x, y, dir, on) => { const a = dir < 0 ? x - 22 : x; return `<rect class="no${on ? ' hot' : ''}" x="${a}" y="${y - 10}" width="22" height="20"/>` + fl(a + 6, y + 10, a + 16, y - 10); };
 const actBtn = (x, y, dir, on) => fl(x, y, x + dir * 12, y) + `<rect class="fi${on ? ' hit' : ''}" x="${x + dir * 12 - 2.5}" y="${y - 9}" width="5" height="18" rx="2"/>`;
 // 5/2 bistabile ISO 1219: due quadri di lato 56. Attacchi fissi: 4 (x+10) e 2 (x+46) sopra, 5 (x+10) 1 (x+28) 3 (x+46) sotto.
@@ -1266,13 +1274,13 @@ function fxPower(Q, xs, st, pos, el) {
     s += tube([[x + 10, FVY], [x + 10, FVY - 28], [bx + 10, FVY - 28], [bx + 10, y + 41]], v, AIRC) + tube([[x + 46, FVY], [x + 46, FVY - 28], [bx + 140, FVY - 28], [bx + 140, y + 41]], !v, AIRC);
     s += fsrc(x + 28, FVY + VS);
     const k = i * 2 + 1;
-    s += f52(x, FVY, v, (a, b, c2) => (el ? actSol(a, c2, -1, pil(1)) + actSol(b, c2, 1, pil(0)) : actTri(a, c2, -1, pil(1), '#fff') + actTri(b, c2, 1, pil(0), '#fff')));
+    s += f52(x, FVY, v, (a, b, c2) => (el ? actSol(a, c2, -1, pil(1)) + actSol(b, c2, 1, pil(0)) : actTri(a, c2, -1, pil(1), 'var(--act)') + actTri(b, c2, 1, pil(0), 'var(--act)')));
     s += el ? T(x - 84 + v * VS, FVY + 33, 'Y' + k, '', 'end') + T(x + 84 + v * VS, FVY + 33, 'Y' + (k + 1)) : T(x - 92, FVY + 21, '14', 'pn') + T(x + 148, FVY + 21, '12', 'pn', 'end');
     s += T(x - 64, FVY - 8, `${i + 1}V1`, '', 'end');
   });
   return s;
 }
-const fxDefs = '<defs><linearGradient id="fxb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d5a47"/><stop offset=".5" stop-color="#0c2b1e"/><stop offset="1" stop-color="#24503d"/></linearGradient></defs>';
+const fxDefs = '<defs><linearGradient id="fxb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:light-dark(#d3e3da,#2d5a47)"/><stop offset=".5" style="stop-color:light-dark(#ffffff,#0c2b1e)"/><stop offset="1" style="stop-color:light-dark(#c1d5ca,#24503d)"/></linearGradient></defs>';
 // finecorsa sul diagramma corsa-passo: un punto dove finisce ogni corsa e la linea di segnale verso il movimento che parte.
 // hy(ci, b) = altezza del cilindro ci in posizione b; st = finecorsa premuti (se manca, li accende render())
 function diagSens(Q, x, dx, hy, st) {
@@ -1288,8 +1296,8 @@ function diagSens(Q, x, dx, hy, st) {
 const DRH = 74;
 function fxDiag(Q, x, y, w, st) {
   const { mv, cyl, N } = Q, dx = w / N, rh = DRH, H = cyl.length * rh; let s = '';
-  mv.forEach((m, i) => { s += `<rect x="${x + i * dx + 1}" y="${y}" width="${dx - 2}" height="${H + 6}" fill="${gcol(Q.gOf[i])}" opacity=".13"/>` + T(x + (i + 0.5) * dx, y - 8, mvN(m), '', 'middle'); });
-  s += `<line class="cu" data-x="${x}" data-w="${w}" x1="${x}" y1="${y}" x2="${x}" y2="${y + H + 6}" stroke="#ffd84d" stroke-width="3"/>`;
+  mv.forEach((m, i) => { s += `<rect x="${x + i * dx + 1}" y="${y}" width="${dx - 2}" height="${H + 6}" style="fill:${gcol(Q.gOf[i])}" opacity=".13"/>` + T(x + (i + 0.5) * dx, y - 8, mvN(m), '', 'middle'); });
+  s += `<line class="cu" data-x="${x}" data-w="${w}" x1="${x}" y1="${y}" x2="${x}" y2="${y + H + 6}" style="stroke:var(--sig)" stroke-width="3"/>`;
   cyl.forEach((c, ci) => {
     const hi = y + ci * rh + 24, lo = hi + 30; let p = Q.home[ci]; const pts = [[x, p ? hi : lo]];
     mv.forEach((m, i) => { if (m.c === c) { pts.push([x + i * dx, p ? hi : lo]); p = m.d; pts.push([x + (i + 1) * dx, p ? hi : lo]); } });
@@ -1335,10 +1343,10 @@ function fxPneu(Q, st, pos, show) {
     const { px, inn } = L0[0]; let acc = st.cmd[L0[0].i], prev = null;
     for (let j = 1; j < k; j++) {
       const y = yP + 40 + (k - 1 - j) * 46, me = st.cmd[L0[j].i]; let s = '';
-      if (prev !== null) s += tube([[px, prev - 11], [px, prev - 18], [px + inn * 32, prev - 18], [px + inn * 32, y], [px + inn * 20, y]], acc, '#e9f6ef', true);
+      if (prev !== null) s += tube([[px, prev - 11], [px, prev - 18], [px + inn * 32, prev - 18], [px + inn * 32, y], [px + inn * 20, y]], acc, 'var(--act)', true);
       s += forv(px, y, d ? me : acc, d ? acc : me); acc = acc || me; prev = y; add('f' + Math.max(L0[j].i, L0[j - 1].i), s);
     }
-    add('f' + Math.max(...L0.map((q) => q.i)), tube([[px, prev - 11], [px, yP], [pe(L0[0]), yP]], acc, '#e9f6ef', true));
+    add('f' + Math.max(...L0.map((q) => q.i)), tube([[px, prev - 11], [px, yP], [pe(L0[0]), yP]], acc, 'var(--act)', true));
   }));
   // linee e memorie
   const yV = yL(n - 1) + 58, swl = (k) => 'f' + ((sw[k].via + 1) % N), rol = (k, x, y, dest, back) => {
@@ -1367,7 +1375,7 @@ function fxPneu(Q, st, pos, show) {
         s += tube([[x + 28, y + 190], [x + 28, y + VS]], fed, AIRC);
         const lx = x1 - 90 - 14 * j; s += tube([[lx, yL(j + 1)], [lx, y + 28], [x + vL(v), y + 28]], on(j + 1), gcol(j + 1), true) + node(lx, yL(j + 1), gcol(j + 1));
       } else s += fsrc(x + 28, y + VS);
-      s += f52(x, y, v, (a, b, c) => actTri(a, c, -1, j < n - 1 ? on(j + 1) : st.sw[n - 1], '#fff') + actTri(b, c, 1, st.sw[j - 1], '#fff')) + T(x + 66, y - 6, 'M' + j);
+      s += f52(x, y, v, (a, b, c) => actTri(a, c, -1, j < n - 1 ? on(j + 1) : st.sw[n - 1], 'var(--act)') + actTri(b, c, 1, st.sw[j - 1], 'var(--act)')) + T(x + 66, y - 6, 'M' + j);
       add('mem', s);
       rol(j - 1, x + 172, y + 80, [[x + 172, y + 28], [x + vR(v), y + 28]], RX(j));
       if (j === n - 1) { rol(n - 1, x - 120, y + 80, [[x - 120, y + 28], [x + vL(v), y + 28]], x1 - back); H = y + 80 + 32 + (sw[n - 1].start ? 74 : 0) + 44; }
@@ -1379,7 +1387,7 @@ function fxPneu(Q, st, pos, show) {
       x = 215 + g * 290; const a = st.g === g, nx = (g + 1) % n, pv = (g - 1 + n) % n, y = yV;
       const xr = best(x + 92, x + 80, x + 108); let s = tube([[x, y], [x, yL(g)]], a, gcol(g)) + node(x, yL(g), gcol(g)) + fsrc(x, y + 32);
       s += tube([[xr, yL(nx)], [xr, y + 16], [x + 66 - (a ? 0 : 32), y + 16]], on(nx), gcol(nx), true) + node(xr, yL(nx), gcol(nx));
-      s += f32(x, y, a, (e, c) => actTri(e, c, -1, st.sw[pv], '#fff'), (e, c) => actTri(e, c, 1, on(nx), '#fff')) + T(x + 24, y - 8, 'M' + (g + 1));
+      s += f32(x, y, a, (e, c) => actTri(e, c, -1, st.sw[pv], 'var(--act)'), (e, c) => actTri(e, c, 1, on(nx), 'var(--act)')) + T(x + 24, y - 8, 'M' + (g + 1));
       add('mem', s);
       rol(pv, x - 92, y + 66, [[x - 92, y + 16], [x - 52 + (a ? 32 : 0), y + 16]], best(x - 170, x - 182, x - 162));
     }
@@ -1387,7 +1395,7 @@ function fxPneu(Q, st, pos, show) {
   }
   const dw = Math.max(300, N * 48), right = Math.max(cur, casc || dir ? memR + 50 + dw : memR + 20);
   let lines = '';
-  if (!dir) for (let g = 0; g < n; g++) lines += tube([[34, yL(g)], [right, yL(g)]], on(g), gcol(g)) + `<rect x="${right}" y="${yL(g) - 11}" width="40" height="22" rx="11" fill="${gcol(g)}"/><text x="${right + 20}" y="${yL(g) + 5}" text-anchor="middle" style="fill:#04140b">L${g + 1}</text>`;
+  if (!dir) for (let g = 0; g < n; g++) lines += tube([[34, yL(g)], [right, yL(g)]], on(g), gcol(g)) + `<rect x="${right}" y="${yL(g) - 11}" width="40" height="22" rx="11" style="fill:${gcol(g)}"/><text x="${right + 20}" y="${yL(g) + 5}" text-anchor="middle" style="fill:light-dark(#fff,#04140b)">L${g + 1}</text>`;
   lay.mem = lines + (lay.mem || '');
   let dg = '';
   if (casc || dir) { const y = (dir ? yL0 : yL(n - 1)) + 70; dg = fxDiag(Q, memR + 50, y, right - memR - 50, st); H = Math.max(H, y + cyl.length * DRH + 24); }
@@ -1478,7 +1486,7 @@ function fxCards(Q, s) {
   return `<div class="cards">${mv.map((m, i) => {
     const pos = [...Q.home]; for (let j = 0; j < i; j++) pos[cyl.indexOf(mv[j].c)] = mv[j].d;
     const bl = Q.sig.filter((b) => b.blocks && b.opp === i);
-    const g = cyl.map((c, ci) => { const y = 6 + ci * 34, me = c === m.c, p = me ? m.d : pos[ci], col = me ? '#ffd84d' : '#7fa391'; return `<text x="0" y="${y + 18}" style="font:600 17px 'Space Grotesk',sans-serif;fill:${col}">${c}</text><rect x="24" y="${y}" width="80" height="24" rx="3" fill="#04190f" stroke="${col}" stroke-width="2"/><g${me ? ' class="mv"' : ''} transform="translate(${p * 62} 0)"><rect x="28" y="${y + 2}" width="8" height="20" fill="${col}"/><rect x="36" y="${y + 9}" width="84" height="6" fill="${col}"/></g>`; }).join('');
+    const g = cyl.map((c, ci) => { const y = 6 + ci * 34, me = c === m.c, p = me ? m.d : pos[ci], col = me ? 'var(--sig)' : 'light-dark(#6c8a7b,#7fa391)'; return `<text x="0" y="${y + 18}" style="font:600 17px 'Space Grotesk',sans-serif;fill:${col}">${c}</text><rect x="24" y="${y}" width="80" height="24" rx="3" style="fill:light-dark(#f8fcfa,#04190f);stroke:${col}" stroke-width="2"/><g${me ? ' class="mv"' : ''} transform="translate(${p * 62} 0)"><rect x="28" y="${y + 2}" width="8" height="20" style="fill:${col}"/><rect x="36" y="${y + 9}" width="84" height="6" style="fill:${col}"/></g>`; }).join('');
     return `<div class="fc${i === cur ? ' on' : ''}" data-d="${m.d}"${s.grp ? ` style="--c:${gcol(Q.gOf[i])}"` : ''}><h4>${esc(mvN(m))}${s.grp ? `<i>L${Q.gOf[i] + 1}</i>` : `<small>fase ${i + 1}</small>`}</h4><svg viewBox="0 0 190 ${cyl.length * 34 + 8}" aria-hidden="true">${g}</svg>${s.sig ? `<p>Arriva su <code>${sen(m)}</code> e parte <b>${esc(mvN(mv[(i + 1) % N]))}</b></p>` : `<p>Lo stelo di ${m.c} ${m.d ? 'esce' : 'rientra'}</p>`}${s.sig && !s.grp && bl.length ? `<p class="ko">${bl.map((b) => b.sig).join(', ')} è ancora premuto</p>` : ''}</div>`;
   }).join('')}</div>`;
 }
@@ -1531,6 +1539,16 @@ async function fxTell() {
   if (FX.k < FX.sc.length - 1) fxGo(FX.k + 1); else fxVoice(false);
 }
 function fxVoice(b) { VO.on = b; $('fxvoce').textContent = b ? 'Ferma la voce' : 'Ascolta la spiegazione'; $('fxvoce').setAttribute('aria-pressed', b); $('fxmsg').textContent = ''; if (b) fxTell(); else fxHush(); }
+
+// ---- sfondo chiaro o scuro, ricordato nel browser
+function sfondo(chiaro, salva) {
+  const r = document.documentElement; if (chiaro) r.dataset.sfondo = 'chiaro'; else delete r.dataset.sfondo;
+  document.querySelectorAll('.sfb').forEach((b) => { b.textContent = chiaro ? 'Sfondo scuro' : 'Sfondo chiaro'; });
+  if (salva) try { localStorage.setItem('sequenza-sfondo', chiaro ? 'chiaro' : ''); } catch (_) { /* memoria non disponibile */ }
+}
+let sf0 = ''; try { sf0 = localStorage.getItem('sequenza-sfondo'); } catch (_) { /* memoria non disponibile */ }
+sfondo(sf0 === 'chiaro');
+document.querySelectorAll('.sfb').forEach((b) => b.addEventListener('click', () => sfondo(document.documentElement.dataset.sfondo !== 'chiaro', true)));
 
 // ---- navigazione e animazione
 const CHS = ['Le fasi', 'Segnali e gruppi', 'Circuito pneumatico', 'Circuito elettropneumatico'];
