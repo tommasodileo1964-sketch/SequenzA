@@ -272,6 +272,9 @@ footer.band{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 .fx .sch text{font-size:13px}.fx .sch text.s{fill:#ffd84d}
 @media(prefers-reduced-motion:reduce){.fx .fl,.fx .tb.pl.on,.fx g.hi{animation:none}}
 .pnfx{border-radius:14px}
+.fcs{fill:#04190f;stroke:#ffd84d;stroke-width:2.2}.fcs.on{fill:#ffd84d}
+.sgl{fill:none;stroke:#ffd84d;stroke-width:1.8;stroke-dasharray:5 4;opacity:.8}.sga{fill:#ffd84d}
+.cp text.se{fill:#ffd84d;font:600 15px "Space Grotesk",sans-serif}
 /* presentazione */
 html{scroll-padding-top:72px}
 .top{align-items:center;gap:14px clamp(20px,3vw,48px)}
@@ -339,7 +342,7 @@ footer a.yt svg{width:20px;height:14px}
 </div>
 <div class="status" id="status"></div>
 <div class="screen"><svg class="sim" id="sim" viewBox="0 0 1000 200" role="img" aria-label="Simulazione dei cilindri"></svg></div>
-<div class="screen"><h3>Diagramma corsa-passo</h3><svg class="cp" id="cp" viewBox="0 0 1000 160" role="img" aria-label="Diagramma corsa-passo"></svg></div>
+<div class="screen"><h3>Diagramma corsa-passo con i finecorsa</h3><svg class="cp" id="cp" viewBox="0 0 1000 160" role="img" aria-label="Diagramma corsa-passo"></svg></div>
 </div>
 </div>
 </div></section>
@@ -625,70 +628,30 @@ const AR = (x1, y1, x2, y2, c = '') => {
 };
 // animation state (null = static drawing at rest)
 let ST = null;
-const AIR = (b) => (ST && b ? 'air' : '');
-const TB = (x, y) => L(x, y, x, y - 8) + L(x - 5, y - 8, x + 5, y - 8); // port blocked inside a square (bottom edge at y)
-const EXH = (x, y) => L(x, y, x, y + 5) + `<path d="M${x - 5} ${y + 5} h10 l-5 8 z"/>`; // exhaust to atmosphere
-const SRC = (x, y) => L(x, y, x, y + 8, AIR(1)) + `<circle cx="${x}" cy="${y + 17}" r="9"/><path d="M${x} ${y + 11} l5 9 h-10 z"/>`; // pneumatic pressure source
-// 5/2 bistable valve with pneumatic pilots 14 (left) and 12 (right). Ports are fixed under the rest square (right);
-// the body slides by one square when the valve switches (v = 1, pilot 14), as in ISO 1219 animated symbols.
-// x = boundary of the squares at rest; pilot lines arrive at x-62 (14) and x+106 (12)
-function v52(x, y, v = 0, p14 = false, p12 = false) {
-  const o = v ? 44 : 0, E1 = x - 44 + o, E2 = x + o;
-  let s = `<rect x="${E1}" y="${y}" width="44" height="36"/><rect x="${E2}" y="${y}" width="44" height="36"/>`;
-  s += AR(E1 + 22, y + 36, E1 + 11, y + 1, AIR(v === 1)) + AR(E1 + 33, y + 1, E1 + 36, y + 35) + TB(E1 + 8, y + 36);
-  s += AR(E2 + 22, y + 36, E2 + 33, y + 1, AIR(v === 0)) + AR(E2 + 11, y + 1, E2 + 8, y + 35) + TB(E2 + 36, y + 36);
-  s += `<path d="M${E1} ${y + 18} l-9 -6 v12 z" class="${AIR(p14)}"/>` + L(x - 62, y + 18, E1 - 9, y + 18, AIR(p14));
-  s += `<path d="M${E2 + 44} ${y + 18} l9 -6 v12 z" class="${AIR(p12)}"/>` + L(E2 + 53, y + 18, x + 106, y + 18, AIR(p12));
-  s += EXH(x + 8, y + 36) + EXH(x + 36, y + 36) + L(x + 22, y + 36, x + 22, y + 44, AIR(1)) + SRC(x + 22, y + 44);
-  s += T(x + 5, y - 3, '4', 'pn', 'end') + T(x + 39, y - 3, '2', 'pn') + T(x + 26, y + 48, '1', 'pn') + T(x + 3, y + 50, '5', 'pn', 'end') + T(x + 41, y + 50, '3', 'pn');
-  s += T(E1 - 11, y + 10, '14', 'pn', 'end') + T(E2 + 55, y + 10, '12', 'pn');
-  return s;
-}
-const PX0 = 210, PCW = 280, PVY = 150, PCY = 42;
-const pistonX = (x, p) => x - 56 + p * 70;
-function power(P, pil) {
-  const X0 = PX0, CW = PCW, VY = PVY, CY = PCY, cx = (c) => X0 + 110 + P.cyl.indexOf(c) * CW;
-  let s = '';
-  P.cyl.forEach((c, i) => {
-    const x = cx(c), lc = c.toLowerCase(), v = ST ? ST.v[i] : P.home[i], pp = pistonX(x, ST ? S.pos[i] : P.home[i]);
-    s += `<rect id="sc${i}" class="chf${ST && v === 1 ? ' on' : ''}" x="${x - 60}" y="${CY}" width="${pp - x + 60}" height="30"/><rect id="sk${i}" class="chf${ST && v === 0 ? ' on' : ''}" x="${pp + 5}" y="${CY}" width="${x + 55 - pp}" height="30"/>`;
-    s += `<rect x="${x - 60}" y="${CY}" width="120" height="30"/>` + `<rect id="sp${i}" x="${pp}" y="${CY}" width="5" height="30" class="fill"/>` + `<line id="sr${i}" x1="${pp + 5}" y1="${CY + 15}" x2="${pp + 136}" y2="${CY + 15}" class="rod"/>`;
-    s += L(x - 52, CY + 30, x - 52, CY + 36, AIR(v === 1)) + L(x + 52, CY + 30, x + 52, CY + 36, AIR(v === 0));
-    s += L(x - 53, CY - 4, x - 53, CY - 12) + L(x + 17, CY - 4, x + 17, CY - 12) + T(x - 53, CY - 16, lc + '0', 's', 'middle') + T(x + 17, CY - 16, lc + '1', 's', 'middle');
-    s += T(x - 74, CY + 20, `${i + 1}A`, 'b', 'end') + T(x - 74, CY + 36, c, 's', 'end');
-    s += v52(x, VY, v, ST && pil(i, 1), ST && pil(i, 0)) + T(x - 70, VY + 40, `${i + 1}V1`, 'b', 'end');
-    s += PL([[x + 11, VY], [x + 11, VY - 24], [x - 52, VY - 24], [x - 52, CY + 36]], AIR(v === 1)) + PL([[x + 33, VY], [x + 33, VY - 40], [x + 52, VY - 40], [x + 52, CY + 36]], AIR(v === 0));
-  });
-  return { s, X0, CW, VY, cx };
-}
 // schema completo: con Karnaugh le equazioni ai pilotaggi, con gli altri metodi linee, finecorsa e memorie disegnate per intero
-function pneu(P) {
-  if (P.method === 'karnaugh') return pneuK(P);
-  const r = ST ? { st: ST, pos: S.pos } : fxState(P, -1, 0);
-  return fxPneu(P, r.st, r.pos, { mem: 1, ph: P.N });
-}
-function pneuK(P) {
-  const { cyl } = P, K = P.K, nc = K.nc;
-  const { s: base, X0, CW, VY, cx } = power(P, (ci, d) => ST.eq[2 * ci + (d ? 0 : 1)]);
-  let s = base, maxY = 0;
-  const tag = (px, top, y, mp) => {
-    const lines = mp.terms.length ? mp.terms.map((t) => pretty(termTxt(K, t))) : ['0'];
-    if (mp.ai === K.first) lines.push('· marcia M0');
-    const w = Math.max(...lines.map((l) => l.length)) * 7 + 18, h = lines.length * 16 + 8, on = ST && ST.eq[mp.ai];
-    maxY = Math.max(maxY, y + h);
-    return L(px, top, px, y, 'pl ' + AIR(on)) + `<rect x="${px - w / 2}" y="${y}" width="${w}" height="${h}" class="blk${on ? ' aon' : ''}"/>` + lines.map((l, j) => T(px, y + 17 + j * 16, (j && j < mp.terms.length ? '+ ' : '') + l, '', 'middle')).join('');
+const pneu = (P) => (P.method === 'karnaugh' ? pneuK(P, ST, S.pos) : fxPneu(P, ST, S.pos, { mem: 1, ph: P.N }));
+function pneuK(P, st, pos) {
+  const { cyl, K } = P, nc = K.nc;
+  const txt = K.maps.map((mp) => [...(mp.terms.length ? mp.terms.map((t, j) => (j ? '+ ' : '') + pretty(termTxt(K, t))) : ['0']), ...(mp.ai === K.first ? ['· marcia M0'] : [])]);
+  const wT = (t) => Math.max(...t.map((l) => l.length)) * 9 + 20, wm = Math.max(...txt.map(wT)), CW = Math.max(430, 276 + wm), low = wm > 236 ? 44 : 0;
+  const xs = Array.from({ length: Math.max(nc, K.k) }, (_, i) => Math.max(180, 110 + wm / 2) + i * CW);
+  let s = '', maxY = 0;
+  const tag = (x, d, y, v, mp) => {
+    const px = x + VP[d ? 0 : 1], t = txt[mp.ai], w = wT(t), h = t.length * 19 + 12, on = st.eq[mp.ai], yb = y + VS + 48 + (d ? 0 : low);
+    maxY = Math.max(maxY, yb + h);
+    return tube([[px, yb], [px, y + 28], [x + (d ? vL : vR)(v), y + 28]], on, '#19e08a', true) + `<rect class="sq${on ? ' act' : ''}" x="${px - w / 2}" y="${yb}" width="${w}" height="${h}" rx="5"/>` + t.map((l, j) => T(px, yb + 21 + j * 19, l, '', 'middle')).join('');
   };
-  cyl.forEach((c, ci) => { const x = cx(c); s += tag(x - 62, VY + 18, VY + 80, K.maps[2 * ci]) + tag(x + 106, VY + 18, VY + 80 + (ci % 2 ? 0 : 34), K.maps[2 * ci + 1]); });
-  const MY = maxY + 70;
+  cyl.forEach((c, i) => { s += tag(xs[i], 1, FVY, st.v[i], K.maps[2 * i]) + tag(xs[i], 0, FVY, st.v[i], K.maps[2 * i + 1]); });
+  s += fxPower(P, xs, st, pos, false);
+  const MY = maxY + 76;
   for (let b = 0; b < K.k; b++) {
-    const x = X0 + 110 + b * CW, ms = K.maps[2 * nc + 2 * b], mr = K.maps[2 * nc + 2 * b + 1], xv = ST ? ST.x[b] : 0;
-    s += v52(x, MY, xv, ST && ST.eq[ms.ai], ST && ST.eq[mr.ai]) + T(x - 70, MY + 40, `X${b + 1}`, 'b', 'end');
-    s += L(x + 11, MY, x + 11, MY - 14, AIR(xv === 1)) + L(x + 33, MY, x + 33, MY - 14, AIR(xv === 0)) + T(x + 11, MY - 18, `X${b + 1}`, 's', 'middle') + T(x + 33, MY - 18, `X\u0304${b + 1}`, 's', 'middle');
-    s += tag(x - 62, MY + 18, MY + 80, ms) + tag(x + 106, MY + 18, MY + 80, mr);
+    const x = xs[b], ms = K.maps[2 * nc + 2 * b], mr = K.maps[2 * nc + 2 * b + 1], v = st.x[b] ? 1 : 0, X = `X${b + 1}`;
+    s += tag(x, 1, MY, v, ms) + tag(x, 0, MY, v, mr) + tube([[x + 10, MY], [x + 10, MY - 24]], v, FC[1]) + tube([[x + 46, MY], [x + 46, MY - 24]], !v, FC[1]) + fsrc(x + 28, MY + VS);
+    s += f52(x, MY, v, (a, c, y) => actTri(a, y, -1, st.eq[ms.ai], '#fff') + actTri(c, y, 1, st.eq[mr.ai], '#fff')) + T(x + 10, MY - 30, X, 'se', 'middle') + T(x + 46, MY - 30, `X\u0304${b + 1}`, 'se', 'middle') + T(x - 64, MY - 8, `M${b + 1}`, '', 'end');
   }
-  const Wd = X0 + Math.max(cyl.length, K.k) * CW + 30, Hd = maxY + 50;
-  s += T(16, Hd - 26, 'Ogni riquadro è il segnale che arriva al pilotaggio: · = AND (valvola a due pressioni), + = OR (valvola selettrice).') + T(16, Hd - 8, 'X1, X2 = memorie 5/2: le uscite X e X̄ alimentano i finecorsa che compaiono nelle equazioni.');
-  return `<svg class="sch" viewBox="0 0 ${Wd} ${Hd}" style="max-width:${Wd}px">${s}</svg>`;
+  const W = Math.max(860, xs[xs.length - 1] + Math.max(270, 170 + wm / 2)), H = maxY + 70;
+  s += T(24, H - 30, 'Ogni riquadro è il segnale che arriva al pilotaggio: · = AND (valvola a due pressioni), + = OR (valvola selettrice).', 'pn') + T(24, H - 12, 'M1, M2 = memorie 5/2: le uscite X e X\u0304 alimentano i finecorsa che compaiono nelle equazioni.', 'pn');
+  return `<svg class="d" viewBox="0 0 ${W} ${H}" style="--w:${W}px" role="img" aria-label="Schema pneumatico con le equazioni di Karnaugh">${fxDefs}${s}</svg>`;
 }
 
 // ---------- electro-pneumatic ladder (IEC 60617)
@@ -784,7 +747,7 @@ function elem(it, x, y, pin, out) {
   const push = ST && it.t[0] === 'b' && ST.btn[it.l] ? 6 : 0;
   if (it.t[0] === 'b') s += `<line x1="${x - 6 + (no ? push : 0)}" y1="${y + 22}" x2="${x - 22 + push}" y2="${y + 22}" stroke-dasharray="3 2"/>` + L(x - 22 + push, y + 15, x - 22 + push, y + 29);
   if (magnetic) s += `<line x1="${x - 6}" y1="${y + 22}" x2="${x - 16}" y2="${y + 22}" stroke-dasharray="3 2"/><path d="M${x - 16} ${y + 22} l-5 -5 l-5 5 l5 5 z"${ST && ST.s[it.l] ? ' class="hit"' : ''}/>`;
-  if (it.n) s += T(x + 13, y + 10, it.n + (no ? '3' : '1'), 'pn') + T(x + 5, y + 41, it.n + (no ? '4' : '2'), 'pn');
+  if (it.n) s += T(x + 13, y + 17, it.n + (no ? '3' : '1'), 'pn') + T(x + 5, y + 41, it.n + (no ? '4' : '2'), 'pn');
   out.push(s);
   return pout;
 }
@@ -965,12 +928,6 @@ function animate() {
   if (key !== animKey) { animKey = key; ST = st; $('pn').innerHTML = pneu(P); $('el').innerHTML = ladder(P.R); }
   const m = P.mv[S.cur], q = m ? S.pos[P.cyl.indexOf(m.c)] : 0;
   fxMove($('pn'), S.pos, m ? (S.cur + (m.d ? q : 1 - q)) / P.N : 0);
-  P.cyl.forEach((c, i) => {
-    const e = $('sp' + i); if (!e) return;
-    const x = PX0 + 110 + i * PCW, pp = pistonX(x, S.pos[i]);
-    e.setAttribute('x', pp); $('sr' + i).setAttribute('x1', pp + 5); $('sr' + i).setAttribute('x2', pp + 136);
-    $('sc' + i).setAttribute('width', pp - x + 60); $('sk' + i).setAttribute('x', pp + 5); $('sk' + i).setAttribute('width', x + 55 - pp);
-  });
 }
 function tickK(dt) {  const K = P.K, nc = K.nc;
   const st = K.maps.map(mapOn);
@@ -1006,19 +963,19 @@ function simStatic() {
   }).join('') + '</g>';
 }
 function cpStatic() {
-  const { mv, cyl, N, gOf } = P, cv = $('cp'), x0 = X0C, W = 1000 - x0 - 20, dx = W / N, top = 44, rh = 64;
+  const { mv, cyl, N, gOf } = P, cv = $('cp'), x0 = X0C, W = 1000 - x0 - 20, dx = W / N, top = 44, rh = 88;
   const H = top + cyl.length * rh + 14;
   cv.setAttribute('viewBox', `0 0 1000 ${H}`);
   let s = `<rect class="cur" id="cur" x="${x0}" y="${top - 6}" width="0" height="${cyl.length * rh}"/>`;
   for (let i = 0; i < N; i++) s += `<rect class="gb" x="${x0 + i * dx + 2}" y="4" width="${dx - 4}" height="28" rx="6"/><text class="gl" x="${x0 + (i + 0.5) * dx}" y="23" text-anchor="middle">${grouped(P) ? `L${gOf[i] + 1} · ` : ''}${mvN(mv[i])}</text>`;
   for (let i = 0; i <= N; i++) s += L(x0 + i * dx, top - 6, x0 + i * dx, top + cyl.length * rh - 10, 'grid') + `<text x="${x0 + i * dx}" y="${H - 1}" text-anchor="middle" style="font-size:13px;fill:#9cc2ad">${i === N ? 1 : i + 1}</text>`;
   cyl.forEach((c, ci) => {
-    const y1 = top + ci * rh + 4, y0 = y1 + rh - 26; let p = P.home[ci]; const pts = [[x0, p ? y1 : y0]];
+    const y1 = top + ci * rh + 22, y0 = y1 + 38; let p = P.home[ci]; const pts = [[x0, p ? y1 : y0]];
     mv.forEach((m, i) => { if (m.c === c) { pts.push([x0 + i * dx, p ? y1 : y0]); p = m.d; pts.push([x0 + (i + 1) * dx, p ? y1 : y0]); } });
     pts.push([x0 + W, p ? y1 : y0]);
     s += `<text x="${x0 - 40}" y="${y0 - 8}" style="font:600 20px 'Space Grotesk',sans-serif;fill:#19e08a">${c}</text>` + L(x0, y0, x0 + W, y0, 'grid') + L(x0, y1, x0 + W, y1, 'grid') + PL(pts, 'tr');
   });
-  cv.innerHTML = s;
+  cv.innerHTML = s + diagSens(P, x0, dx, (ci, b) => top + ci * rh + (b ? 22 : 60));
 }
 function render() {
   if (!P) return;
@@ -1035,6 +992,7 @@ function render() {
   const cur = $('cur'), x0 = X0C, dx = (1000 - x0 - 20) / N;
   if (S.cur >= 0) { const m = mv[S.cur], ci = cyl.indexOf(m.c), f = m.d ? S.pos[ci] : 1 - S.pos[ci]; cur.setAttribute('x', x0 + S.cur * dx); cur.setAttribute('width', Math.max(2, dx * f)); }
   else { cur.setAttribute('x', x0); cur.setAttribute('width', 0); }
+  $('cp').querySelectorAll('.fcs').forEach((e) => e.classList.toggle('on', sens(e.dataset.s)));
   animate();
   const head = P.method === 'karnaugh' ? (P.K.k ? `<span>Memorie</span>${S.x.map((v, b) => `<span class="ln${v ? ' on' : ''}">X${b + 1} = ${v}</span>`).join('')}` : '<span>Circuito combinatorio</span>') : P.method === 'diretto' ? '<span>Circuito diretto, senza memorie</span>' : `<span>Linea attiva</span>${P.G.map((_, k) => `<span class="ln${k === S.g ? ' on' : ''}">L${k + 1}</span>`).join('')}`;
   const st = `${head}<span class="pill${S.marcia ? ' on' : ''}">Marcia ${S.marcia ? 'attiva' : 'spenta'}</span><span>Cicli: ${Math.floor(S.done / N)}</span>${S.block ? '<span style="color:var(--warn);font-weight:600">Comandi opposti!</span>' : ''}`;
@@ -1221,7 +1179,6 @@ function build() {
   $('home0').textContent = 'Partenza: ' + homeTxt(P) + '.';
   $('sol').innerHTML = solution(P);
   ST = null; animKey = ''; P.R = r.R;
-  $('pn').innerHTML = pneu(P);
   $('elnote').innerHTML = `<p>${esc(r.note)} K0 è il relè di marcia. Morsetti secondo EN 60947 / IEC 60617: contatti NA x3-x4 e NC x1-x2 (la prima cifra numera i contatti dello stesso dispositivo), bobine A1-A2.</p>`;
   $('el').innerHTML = ladder(r.R);
   $('ka').innerHTML = kahtml(P);
@@ -1270,17 +1227,20 @@ const fbl = (x, y) => fl(x, y, x, y - 9) + fl(x - 5, y - 9, x + 5, y - 9);
 const fex = (x, y) => fl(x, y, x, y + 5) + `<path class="ln1" d="M${x - 5} ${y + 5}h10l-5 8z"/>`;
 const fsrc = (x, y) => tube([[x, y + 14], [x, y]], true, AIRC) + `<circle class="no" cx="${x}" cy="${y + 24}" r="10"/><path class="fi" d="M${x} ${y + 17}l5 10h-10z"/>`;
 // attuatori ai lati della valvola: dir -1 = sinistra, 1 = destra
-const actTri = (x, y, dir, on, col) => `<path d="M${x} ${y}l${dir * 11} -7v14z" fill="${on ? col : 'none'}" stroke="#cfe9dc" stroke-width="1.8"/>`;
+const actTri = (x, y, dir, on, col) => `<path d="M${x} ${y}l${dir * 12} -7v14z" fill="${on ? col : 'none'}" stroke="#cfe9dc" stroke-width="1.8"/>`;
 const actSol = (x, y, dir, on) => { const a = dir < 0 ? x - 22 : x; return `<rect class="no${on ? ' hot' : ''}" x="${a}" y="${y - 10}" width="22" height="20"/>` + fl(a + 6, y + 10, a + 16, y - 10); };
 const actBtn = (x, y, dir, on) => fl(x, y, x + dir * 12, y) + `<rect class="fi${on ? ' hit' : ''}" x="${x + dir * 12 - 2.5}" y="${y - 9}" width="5" height="18" rx="2"/>`;
-// 5/2 bistabile: attacchi fissi 4 (x+16) 2 (x+38) sopra, 5 1 3 (x+9 x+27 x+45) sotto; il corpo scorre di un quadro. v=1: 1→4
+// 5/2 bistabile ISO 1219: due quadri di lato 56. Attacchi fissi: 4 (x+10) e 2 (x+46) sopra, 5 (x+10) 1 (x+28) 3 (x+46) sotto.
+// Quadro sinistro (14): 1→4, 2→3, 5 chiuso. Quadro destro (12): 1→2, 4→5, 3 chiuso. Il corpo scorre di un quadro: v=1 porta il sinistro sugli attacchi
+const VS = 56, VP = [-100, 156]; // lato del quadro, colonne dei pilotaggi 14 e 12
+const vL = (v) => -68 + v * VS, vR = (v) => 68 + v * VS; // punta esterna degli attuatori
 function f52(x, y, v, act) {
-  const E1 = x - 54 + v * 54, E2 = E1 + 54, b = y + 44;
-  return fsq(E1, y, 54, 44, v) + fsq(E2, y, 54, 44, !v)
-    + far(E1 + 27, b, E1 + 16, y) + far(E1 + 38, y, E1 + 45, b) + fbl(E1 + 9, b)
-    + far(E2 + 27, b, E2 + 38, y) + far(E2 + 16, y, E2 + 9, b) + fbl(E2 + 45, b)
-    + fex(x + 9, b) + fex(x + 45, b) + act(E1, E2 + 54, y + 22)
-    + T(x + 10, y - 5, '4', 'pn', 'end') + T(x + 44, y - 5, '2', 'pn') + T(x + 32, b + 12, '1', 'pn') + T(x + 2, b + 12, '5', 'pn', 'end') + T(x + 52, b + 12, '3', 'pn');
+  const E1 = x - VS + v * VS, E2 = E1 + VS, b = y + VS;
+  return fsq(E1, y, VS, VS, v) + fsq(E2, y, VS, VS, !v)
+    + far(E1 + 28, b, E1 + 10, y) + far(E1 + 46, y, E1 + 46, b) + fbl(E1 + 10, b)
+    + far(E2 + 28, b, E2 + 46, y) + far(E2 + 10, y, E2 + 10, b) + fbl(E2 + 46, b)
+    + fex(x + 10, b) + fex(x + 46, b) + act(E1, E2 + VS, y + 28)
+    + T(x + 4, y - 5, '4', 'pn', 'end') + T(x + 52, y - 5, '2', 'pn') + T(x + 32, b + 13, '1', 'pn') + T(x + 2, b + 13, '5', 'pn', 'end') + T(x + 54, b + 13, '3', 'pn');
 }
 // 3/2: uscita 2 in (x,y), alimentazione 1 in (x,y+32), scarico 3 a destra. on = 1→2
 function f32(x, y, on, left, right) {
@@ -1292,38 +1252,50 @@ const froll = (x, y, name, on) => f32(x, y, on, (a, c) => fl(a, c, a - 8, c) + `
 const fM0 = (x, y, st) => f32(x, y, st.m, (a, c) => actBtn(a, c, -1, st.btn.START), (a, c) => actBtn(a, c, 1, st.btn.STOP)) + T(x - 26, y + 48, 'START', 'pn', 'end') + T(x + 28, y + 48, 'STOP', 'pn') + T(x + 78, y + 21, 'M0');
 const forv = (x, y, l, r) => `<rect class="sq${l || r ? ' act' : ''}" x="${x - 20}" y="${y - 11}" width="40" height="22" rx="11"/><circle class="no" cx="${x + (l ? 9 : r ? -9 : 0)}" cy="${y}" r="7"/>`;
 
-const FCY = 62, FVY = 186, FST = 126, tipX = (x, p) => x + 124 + p * FST;
+const FCY = 62, FVY = 186, FST = 126, tipX = (x, p) => x + 125 + p * FST;
 // cilindri e valvole di potenza; el = con solenoidi
 function fxPower(Q, xs, st, pos, el) {
   let s = '';
   Q.cyl.forEach((c, i) => {
-    const x = xs[i], bx = x - 48, lc = c.toLowerCase(), v = st.v[i], y = FCY, p = pos[i];
-    const pil = (d) => Q.mv.some((m, j) => m.c === c && m.d === d && st.cmd[j]);
+    const x = xs[i], bx = x - 47, lc = c.toLowerCase(), v = st.v[i], y = FCY, p = pos[i];
+    const pil = (d) => st.eq.length ? st.eq[2 * i + (d ? 0 : 1)] : Q.mv.some((m, j) => m.c === c && m.d === d && st.cmd[j]);
     s += `<g class="cy" data-x="${bx}" data-i="${i}"><rect class="bar" x="${bx}" y="${y}" width="150" height="40" rx="3"/><rect class="ch c1${v ? ' on' : ''}" x="${bx + 1}" y="${y + 1}" height="38" width="${5 + p * FST}"/><rect class="ch c0${v ? '' : ' on'}" x="${bx + 16 + p * FST}" y="${y + 1}" height="38" width="${133 - p * FST}"/>`
       + `<g class="rd" transform="translate(${p * FST} 0)"><rect class="fi" x="${bx + 6}" y="${y + 1}" width="10" height="38" rx="2"/><rect class="fi" x="${bx + 16}" y="${y + 16}" width="156" height="8"/><rect class="cam" x="${bx + 166}" y="${y + 9}" width="8" height="22" rx="2"/></g>`
       + [0, 1].map((e) => { const tx = tipX(x, e) - 2; return fl(tx, y - 3, tx, y + 5) + `<circle class="no${st.s[lc + e] ? ' hit' : ''}" cx="${tx}" cy="${y - 10}" r="7"/>` + T(tx, y - 23, lc + e, 'se', 'middle'); }).join('') + '</g>';
     s += T(bx - 14, y + 32, c, 'big', 'end');
-    s += tube([[x + 16, FVY], [x + 16, FVY - 28], [bx + 10, FVY - 28], [bx + 10, y + 41]], v, AIRC) + tube([[x + 38, FVY], [x + 38, FVY - 28], [bx + 140, FVY - 28], [bx + 140, y + 41]], !v, AIRC);
-    s += fsrc(x + 27, FVY + 44);
+    s += tube([[x + 10, FVY], [x + 10, FVY - 28], [bx + 10, FVY - 28], [bx + 10, y + 41]], v, AIRC) + tube([[x + 46, FVY], [x + 46, FVY - 28], [bx + 140, FVY - 28], [bx + 140, y + 41]], !v, AIRC);
+    s += fsrc(x + 28, FVY + VS);
     const k = i * 2 + 1;
     s += f52(x, FVY, v, (a, b, c2) => (el ? actSol(a, c2, -1, pil(1)) + actSol(b, c2, 1, pil(0)) : actTri(a, c2, -1, pil(1), '#fff') + actTri(b, c2, 1, pil(0), '#fff')));
-    s += el ? T(x - 82 + v * 54, FVY + 27, 'Y' + k, '', 'end') + T(x + 82 + v * 54, FVY + 27, 'Y' + (k + 1)) : T(x - 70, FVY + 12, '14', 'pn', 'end') + T(x + 124, FVY + 12, '12', 'pn');
-    s += T(x - 62, FVY - 8, `${i + 1}V1`, '', 'end');
+    s += el ? T(x - 84 + v * VS, FVY + 33, 'Y' + k, '', 'end') + T(x + 84 + v * VS, FVY + 33, 'Y' + (k + 1)) : T(x - 92, FVY + 21, '14', 'pn') + T(x + 148, FVY + 21, '12', 'pn', 'end');
+    s += T(x - 64, FVY - 8, `${i + 1}V1`, '', 'end');
   });
   return s;
 }
 const fxDefs = '<defs><linearGradient id="fxb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d5a47"/><stop offset=".5" stop-color="#0c2b1e"/><stop offset="1" stop-color="#24503d"/></linearGradient></defs>';
+// finecorsa sul diagramma corsa-passo: un punto dove finisce ogni corsa e la linea di segnale verso il movimento che parte.
+// hy(ci, b) = altezza del cilindro ci in posizione b; st = finecorsa premuti (se manca, li accende render())
+function diagSens(Q, x, dx, hy, st) {
+  const { mv, cyl, N } = Q; let l = '', d = '';
+  for (let k = 0; k <= N; k++) {
+    const m = mv[(k - 1 + N) % N], nx = mv[k % N], X = x + k * dx, y = hy(cyl.indexOf(m.c), m.d), y2 = hy(cyl.indexOf(nx.c), 1 - nx.d), nm = sen(m), e = Math.sign(y2 - y);
+    if (m.c !== nx.c) l += `<path class="sgl" d="M${X} ${y + e * 6}V${y2 - e * 9}"/><path class="sga" d="M${X} ${y2 - e * 2}l-4 ${-e * 8}h8z"/>`;
+    d += `<circle class="fcs${st && st[nm] ? ' on' : ''}" data-s="${nm}" cx="${X}" cy="${y}" r="5"/><text class="se" x="${X + (k ? -8 : 8)}" y="${m.d ? y - 8 : y + 18}" text-anchor="${k ? 'end' : 'start'}">${nm}</text>`;
+  }
+  return l + d;
+}
 // diagramma corsa-passo con cursore
-function fxDiag(Q, x, y, w) {
-  const { mv, cyl, N } = Q, dx = w / N, rh = 46, H = cyl.length * rh; let s = '';
+const DRH = 74;
+function fxDiag(Q, x, y, w, st) {
+  const { mv, cyl, N } = Q, dx = w / N, rh = DRH, H = cyl.length * rh; let s = '';
   mv.forEach((m, i) => { s += `<rect x="${x + i * dx + 1}" y="${y}" width="${dx - 2}" height="${H + 6}" fill="${gcol(Q.gOf[i])}" opacity=".13"/>` + T(x + (i + 0.5) * dx, y - 8, mvN(m), '', 'middle'); });
   s += `<line class="cu" data-x="${x}" data-w="${w}" x1="${x}" y1="${y}" x2="${x}" y2="${y + H + 6}" stroke="#ffd84d" stroke-width="3"/>`;
   cyl.forEach((c, ci) => {
-    const hi = y + ci * rh + 10, lo = hi + 30; let p = Q.home[ci]; const pts = [[x, p ? hi : lo]];
+    const hi = y + ci * rh + 24, lo = hi + 30; let p = Q.home[ci]; const pts = [[x, p ? hi : lo]];
     mv.forEach((m, i) => { if (m.c === c) { pts.push([x + i * dx, p ? hi : lo]); p = m.d; pts.push([x + (i + 1) * dx, p ? hi : lo]); } });
-    pts.push([x + w, p ? hi : lo]); s += T(x - 10, lo - 9, c, '', 'end') + PL(pts, 'trk');
+    pts.push([x + w, p ? hi : lo]); s += T(x - 12, lo - 9, c, '', 'end') + PL(pts, 'trk');
   });
-  return s;
+  return s + diagSens(Q, x, dx, (ci, b) => y + ci * rh + (b ? 24 : 54), st.s);
 }
 // schema pneumatico completo. show = { mem, ph, hi }: che cosa è già stato aggiunto e quale fase è in evidenza
 function fxPneu(Q, st, pos, show) {
@@ -1333,15 +1305,15 @@ function fxPneu(Q, st, pos, show) {
   const xs = cyl.map((c) => {
     const off = [];
     [1, 0].forEach((d) => {
-      const L0 = mv.map((m, i) => i).filter((i) => mv[i].c === c && mv[i].d === d), inn = d ? 1 : -1, base = d ? -80 : 134; kmax = Math.max(kmax, L0.length);
+      const L0 = mv.map((m, i) => i).filter((i) => mv[i].c === c && mv[i].d === d), inn = d ? 1 : -1, base = VP[d ? 0 : 1]; kmax = Math.max(kmax, L0.length);
       L0.forEach((i, j) => off.push({ i, d, j, k: L0.length, inn, base, o: L0.length < 2 ? base : j ? base - inn * (102 + (j - 1) * 134) : base + inn * 30 }));
     });
-    const x = cur - Math.min(-120, ...off.map((q) => q.o - 66)); cur = x + Math.max(272, ...off.map((q) => q.o + (cmd[q.i].start ? 112 : 78))) + 14;
+    const x = cur - Math.min(-VP[1] + 28, ...off.map((q) => q.o - 66)); cur = x + Math.max(272, ...off.map((q) => q.o + (cmd[q.i].start ? 112 : 78))) + 14;
     off.forEach((q) => cells.push({ ...q, x: x + q.o, px: x + q.base })); return x;
   });
-  const yP = FVY + 22, yR = yP + 60 + (kmax - 1) * 46, m0c = cmd.some((c) => c.start), yM = yR + 74, yL0 = (m0c ? yM : yR) + 32 + 50, yL = (g) => yL0 + g * 28;
+  const yP = FVY + 28, yR = yP + 60 + (kmax - 1) * 46, m0c = cmd.some((c) => c.start), yM = yR + 74, yL0 = (m0c ? yM : yR) + 32 + 50, yL = (g) => yL0 + g * 28;
   const on = (g) => dir || st.g === g;
-  const pe = (q) => xs[cyl.indexOf(mv[q.i].c)] + st.v[cyl.indexOf(mv[q.i].c)] * 54 + (q.d ? -65 : 65); // bordo del pilotaggio, che scorre con la valvola
+  const pe = (q) => xs[cyl.indexOf(mv[q.i].c)] + (q.d ? vL : vR)(st.v[cyl.indexOf(mv[q.i].c)]); // bordo del pilotaggio, che scorre con la valvola
   add('pot', fxPower(Q, xs, st, pos, false));
   // comandi delle fasi
   cells.forEach((q) => {
@@ -1383,22 +1355,22 @@ function fxPneu(Q, st, pos, show) {
   let memR = 60, H = yV + 40;
   if (dir) { add('mem', tube([[40, yL0], [cur + 10, yL0]], true, FC[0]) + fsrc(40, yL0)); H = yL0 + 60; memR = 70; }
   else if (casc) {
-    const back = Math.max(178 - 11 * (n - 2), 84 + 14 * (n - 1)), x1 = 40 + back, rx = [x1 + 230];
-    for (let j = 1; j <= n; j++) rx[j] = free(Math.max(rx[j - 1] + 14, x1 + 230 + 25 * j));
+    const back = Math.max(198 - 18 * (n - 2), 90 + 14 * (n - 1)), x1 = 40 + back, rx = [x1 + 246];
+    for (let j = 1; j <= n; j++) rx[j] = free(Math.max(rx[j - 1] + 14, x1 + 246 + 32 * j));
     const RX = (j) => rx[j];
     for (let j = 1; j < n; j++) {
-      const x = x1 + 11 * (j - 1), y = yV + (j - 1) * 172, v = st.g === j ? 0 : 1, fed = st.g <= j;
+      const x = x1 + 18 * (j - 1), y = yV + (j - 1) * 190, v = st.g === j ? 0 : 1, fed = st.g <= j;
       let s = '';
-      if (j === 1) s += tube([[x + 16, y], [x + 16, yL(0)]], on(0), gcol(0)) + node(x + 16, yL(0), gcol(0)) + tube([[x + 38, y], [x + 38, yL(1)]], on(1), gcol(1)) + node(x + 38, yL(1), gcol(1));
-      else s += tube([[x + 38, y], [x + 38, y - 28], [RX(j + 1), y - 28], [RX(j + 1), yL(j)]], on(j), gcol(j)) + node(RX(j + 1), yL(j), gcol(j));
+      if (j === 1) s += tube([[x + 10, y], [x + 10, yL(0)]], on(0), gcol(0)) + node(x + 10, yL(0), gcol(0)) + tube([[x + 46, y], [x + 46, yL(1)]], on(1), gcol(1)) + node(x + 46, yL(1), gcol(1));
+      else s += tube([[x + 46, y], [x + 46, y - 28], [RX(j + 1), y - 28], [RX(j + 1), yL(j)]], on(j), gcol(j)) + node(RX(j + 1), yL(j), gcol(j));
       if (j < n - 1) {
-        s += tube([[x + 27, y + 172], [x + 27, y + 44]], fed, AIRC);
-        const lx = x1 - 84 - 14 * j; s += tube([[lx, yL(j + 1)], [lx, y + 22], [x - 65 + v * 54, y + 22]], on(j + 1), gcol(j + 1), true) + node(lx, yL(j + 1), gcol(j + 1));
-      } else s += fsrc(x + 27, y + 44);
-      s += f52(x, y, v, (a, b, c) => actTri(a, c, -1, j < n - 1 ? on(j + 1) : st.sw[n - 1], '#fff') + actTri(b, c, 1, st.sw[j - 1], '#fff')) + T(x + 60, y - 6, 'M' + j);
+        s += tube([[x + 28, y + 190], [x + 28, y + VS]], fed, AIRC);
+        const lx = x1 - 90 - 14 * j; s += tube([[lx, yL(j + 1)], [lx, y + 28], [x + vL(v), y + 28]], on(j + 1), gcol(j + 1), true) + node(lx, yL(j + 1), gcol(j + 1));
+      } else s += fsrc(x + 28, y + VS);
+      s += f52(x, y, v, (a, b, c) => actTri(a, c, -1, j < n - 1 ? on(j + 1) : st.sw[n - 1], '#fff') + actTri(b, c, 1, st.sw[j - 1], '#fff')) + T(x + 66, y - 6, 'M' + j);
       add('mem', s);
-      rol(j - 1, x + 150, y + 68, [[x + 150, y + 22], [x + 119 - (v ? 0 : 54), y + 22]], RX(j));
-      if (j === n - 1) { rol(n - 1, x - 100, y + 68, [[x - 100, y + 22], [x - 65 + (v ? 54 : 0), y + 22]], x1 - back); H = y + 68 + 32 + (sw[n - 1].start ? 74 : 0) + 44; }
+      rol(j - 1, x + 172, y + 80, [[x + 172, y + 28], [x + vR(v), y + 28]], RX(j));
+      if (j === n - 1) { rol(n - 1, x - 120, y + 80, [[x - 120, y + 28], [x + vL(v), y + 28]], x1 - back); H = y + 80 + 32 + (sw[n - 1].start ? 74 : 0) + 44; }
     }
     memR = RX(n) + 20;
   } else {
@@ -1413,21 +1385,21 @@ function fxPneu(Q, st, pos, show) {
     }
     memR = x + 110; H = yV + 66 + 32 + 74 + 44;
   }
-  const dw = Math.max(300, N * 46), right = Math.max(cur, casc || dir ? memR + 50 + dw : memR + 20);
+  const dw = Math.max(300, N * 48), right = Math.max(cur, casc || dir ? memR + 50 + dw : memR + 20);
   let lines = '';
   if (!dir) for (let g = 0; g < n; g++) lines += tube([[34, yL(g)], [right, yL(g)]], on(g), gcol(g)) + `<rect x="${right}" y="${yL(g) - 11}" width="40" height="22" rx="11" fill="${gcol(g)}"/><text x="${right + 20}" y="${yL(g) + 5}" text-anchor="middle" style="fill:#04140b">L${g + 1}</text>`;
   lay.mem = lines + (lay.mem || '');
   let dg = '';
-  if (casc || dir) { const y = (dir ? yL0 : yL(n - 1)) + 70; dg = fxDiag(Q, memR + 50, y, right - memR - 50); H = Math.max(H, y + cyl.length * 46 + 20); }
+  if (casc || dir) { const y = (dir ? yL0 : yL(n - 1)) + 70; dg = fxDiag(Q, memR + 50, y, right - memR - 50, st); H = Math.max(H, y + cyl.length * DRH + 24); }
   const cl = (k) => { if (k === 'pot') return ''; if (k === 'mem') return show.mem ? '' : 'gh'; const i = +k.slice(1); return i > show.ph ? 'gh' : show.hi === undefined ? '' : i === show.hi ? 'hi' : 'pv'; };
   const ord = ['mem', 'pot', ...mv.map((_, i) => 'f' + i)], W = right + 50;
   return `<svg class="d" viewBox="0 0 ${W} ${H}" style="--w:${W}px" role="img" aria-label="Schema pneumatico di ${esc(mv.map(mvN).join(' '))}">${fxDefs}${ord.map((k) => `<g class="${cl(k)}">${lay[k] || ''}</g>`).join('')}${dg}</svg>`;
 }
 // parte di potenza con solenoidi e schema a contatti
 function fxElec(Q, st, pos, show) {
-  const xs = Q.cyl.map((_, i) => 150 + i * 410), W0 = Q.cyl.length * 410 + 10, dw = Math.max(260, Q.N * 44), W = W0 + 60 + dw;
-  const s = fxDefs + fxPower(Q, xs, st, pos, true) + fxDiag(Q, W0 + 40, 80, dw);
-  let h = `<svg class="d" viewBox="0 0 ${W} 280" style="--w:${W}px" role="img" aria-label="Circuito di potenza con elettrovalvole">${s}</svg>`;
+  const xs = Q.cyl.map((_, i) => 150 + i * 410), W0 = Q.cyl.length * 410 + 10, dw = Math.max(260, Q.N * 48), W = W0 + 60 + dw;
+  const s = fxDefs + fxPower(Q, xs, st, pos, true) + fxDiag(Q, W0 + 40, 40, dw, st), H0 = Math.max(290, 60 + Q.cyl.length * DRH);
+  let h = `<svg class="d" viewBox="0 0 ${W} ${H0}" style="--w:${W}px" role="img" aria-label="Circuito di potenza con elettrovalvole">${s}</svg>`;
   if (show.lad) {
     const keep = ST; ST = st; let l = ladder(FX.R); ST = keep;
     l = l.replace(/<g class="rg" data-r="(\d+)">/g, (_, r) => { const p = FX.rp[r]; return `<g class="${Math.min(...p) > show.ph ? 'gh' : show.hi === undefined ? '' : p.includes(show.hi) ? 'hi' : 'pv'}">`; });
@@ -1513,7 +1485,7 @@ function fxCards(Q, s) {
 function fxTrad(Q) {
   const sv = (s, w = 260) => `<svg class="d" viewBox="0 0 ${w} 92" aria-hidden="true">${s}</svg>`, off = { m: false, btn: {} };
   const el = (it) => { const o = [], k = ST; ST = null; elem(it, 130, 24, false, o); ST = k; return `<svg class="sch" viewBox="50 14 160 64" aria-hidden="true">${o.join('')}</svg>`; };
-  const v = (a) => sv(f52(103, 24, 0, a));
+  const v = (a) => sv(f52(130, 18, 0, a));
   const rows = [
     [v((a, b, c) => actTri(a, c, -1) + actTri(b, c, 1)), 'Pilotaggi 14 e 12 della 5/2', v((a, b, c) => actSol(a, c, -1) + actSol(b, c, 1)), 'Solenoidi Y1 e Y2'],
     [sv(froll(130, 28, 'a1', false)), 'Finecorsa a rullo, valvola 3/2', el({ t: 'no', l: 'a1' }), 'Sensore magnetico, contatto NA'],
